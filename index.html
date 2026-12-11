@@ -2,8 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
   <title>合成大荔枝</title>
+
   <style>
     :root {
       --bg-top: #fff6ea;
@@ -27,13 +31,21 @@
 
     body {
       min-height: 100vh;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(
+        180deg,
+        var(--bg-top) 0%,
+        var(--bg-bottom) 100%
+      );
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
       color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
       padding: 12px 10px 24px;
       overflow-x: hidden;
     }
@@ -62,6 +74,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
 
     .brand h1 {
@@ -69,6 +82,7 @@
       font-weight: 800;
       color: var(--primary);
       letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     .scores {
@@ -111,7 +125,7 @@
       overflow: hidden;
       border: 2px solid #fff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-      background: #eee;
+      background: #f3e5e0;
       flex-shrink: 0;
     }
 
@@ -134,7 +148,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease;
     }
 
     .icon-btn:active {
@@ -179,7 +193,9 @@
       box-shadow: 0 6px 20px rgba(217, 56, 90, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.28s ease;
+      transition:
+        opacity 0.28s ease,
+        transform 0.28s ease;
       white-space: nowrap;
       z-index: 5;
     }
@@ -277,6 +293,7 @@
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .pokedex-list {
@@ -319,13 +336,39 @@
       white-space: nowrap;
       transform: scale(0.92);
     }
+
+    @media (max-width: 360px) {
+      .header {
+        padding: 9px 10px;
+      }
+
+      .header-right {
+        gap: 5px;
+      }
+
+      .next-box {
+        padding-left: 5px;
+        padding-right: 5px;
+      }
+
+      .next-box > span {
+        display: none;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
   </style>
 </head>
+
 <body>
   <div class="app-wrap">
     <div class="header">
       <div class="brand">
         <h1>合成大荔枝</h1>
+
         <div class="scores">
           <span>得分 <b id="scoreVal">0</b></span>
           <span>最高 <b id="bestVal">0</b></span>
@@ -335,31 +378,37 @@
       <div class="header-right">
         <div class="next-box">
           <span>下一个</span>
+
           <div class="next-preview">
-            <img id="nextImg" src="" alt="next" />
+            <img id="nextImg" src="" alt="下一个水果" />
           </div>
         </div>
 
-        <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
-        <button class="icon-btn" id="restartBtn" title="重新开始">↻</button>
+        <button class="icon-btn" id="soundBtn" title="音效开关">
+          🔊
+        </button>
+
+        <button class="icon-btn" id="restartBtn" title="重新开始">
+          ↻
+        </button>
       </div>
     </div>
 
-    <div class="stage-wrap" id="stageWrap">
+    <div class="stage-wrap">
       <canvas id="gameCanvas"></canvas>
 
-      <div class="toast" id="toast">
-        🎉 太棒啦！成功合成【大荔枝】！
-      </div>
+      <div class="toast" id="toast"></div>
 
       <div class="modal" id="gameOverModal">
         <div class="modal-card">
-        <div class="modal-card">
           <h2>篮子装满啦！</h2>
+
           <div class="modal-score" id="finalScore">0</div>
+
           <div class="modal-meta" id="finalMeta">
             本局合成大荔枝：0 颗
           </div>
+
           <button class="primary-btn" id="playAgainBtn">
             再来一局
           </button>
@@ -369,9 +418,10 @@
 
     <div class="pokedex">
       <div class="pokedex-title">
-        <span>进化路线（从小到大 Lv1 → Lv11）</span>
+        <span>进化路线（Lv1 → Lv11）</span>
         <span>相同碰撞即可升级</span>
       </div>
+
       <div class="pokedex-list" id="pokedexList"></div>
     </div>
   </div>
@@ -380,369 +430,507 @@
     const LEVELS = [
       {
         level: 1,
-        name: '荔枝核',
+        name: "荔枝核",
         radius: 18,
         score: 2,
-        color: '#7f4f3e',
-        url: 'https://i.postimg.cc/Hk4Ggw3S/screenshot-20261121-200347-com-microsoft-emmx.jpg'
+        color: "#7f4f3e",
+        url: "https://i.postimg.cc/Hk4Ggw3S/screenshot-20261121-200347-com-microsoft-emmx.jpg"
       },
       {
         level: 2,
-        name: '荔枝芽',
+        name: "荔枝芽",
         radius: 25,
         score: 4,
-        color: '#a7c957',
-        url: 'https://i.postimg.cc/9Qt3hd1N/screenshot-20261121-200439-com-microsoft-emmx.jpg'
+        color: "#a7c957",
+        url: "https://i.postimg.cc/9Qt3hd1N/screenshot-20261121-200439-com-microsoft-emmx.jpg"
       },
       {
         level: 3,
-        name: '荔枝苗',
+        name: "荔枝苗",
         radius: 33,
         score: 8,
-        color: '#6a994e',
-        url: 'https://i.postimg.cc/XYcMbfxH/screenshot-20261121-200500-com-microsoft-emmx.jpg'
+        color: "#6a994e",
+        url: "https://i.postimg.cc/XYcMbfxH/screenshot-20261121-200500-com-microsoft-emmx.jpg"
       },
       {
         level: 4,
-        name: '荔枝叶',
+        name: "荔枝叶",
         radius: 41,
         score: 16,
-        color: '#386641',
-        url: 'https://i.postimg.cc/P5zGjWKS/screenshot-20261121-200723-com-microsoft-emmx.jpg'
+        color: "#386641",
+        url: "https://i.postimg.cc/P5zGjWKS/screenshot-20261121-200723-com-microsoft-emmx.jpg"
       },
       {
         level: 5,
-        name: '荔枝小树',
+        name: "荔枝小树",
         radius: 50,
         score: 32,
-        color: '#52796f',
-        url: 'https://i.postimg.cc/Nj7hc6bz/screenshot-20261121-200631-com-microsoft-emmx.jpg'
+        color: "#52796f",
+        url: "https://i.postimg.cc/Nj7hc6bz/screenshot-20261121-200631-com-microsoft-emmx.jpg"
       },
       {
         level: 6,
-        name: '荔枝大树',
+        name: "荔枝大树",
         radius: 60,
         score: 64,
-        color: '#2f5d50',
-        url: 'https://i.postimg.cc/52qcVBpT/screenshot-20261121-200704-com-microsoft-emmx.jpg'
+        color: "#2f5d50",
+        url: "https://i.postimg.cc/52qcVBpT/screenshot-20261121-200704-com-microsoft-emmx.jpg"
       },
       {
         level: 7,
-        name: '荔枝花',
+        name: "荔枝花",
         radius: 71,
         score: 128,
-        color: '#f2cc8f',
-        url: 'https://i.postimg.cc/Hk4GgwBC/screenshot-20261121-200741-com-microsoft-emmx.jpg'
+        color: "#f2cc8f",
+        url: "https://i.postimg.cc/Hk4GgwBC/screenshot-20261121-200741-com-microsoft-emmx.jpg"
       },
       {
         level: 8,
-        name: '荔枝壳',
+        name: "荔枝壳",
         radius: 82,
         score: 256,
-        color: '#c85a53',
-        url: 'https://i.postimg.cc/VkBy8qDQ/screenshot-20261121-200800-com-microsoft-emmx.jpg'
+        color: "#c85a53",
+        url: "https://i.postimg.cc/VkBy8qDQ/screenshot-20261121-200800-com-microsoft-emmx.jpg"
       },
       {
         level: 9,
-        name: '半个荔枝',
+        name: "半个荔枝",
         radius: 93,
         score: 512,
-        color: '#f4978e',
-        url: 'https://i.postimg.cc/CxHygGmS/screenshot-20261121-200838-com-microsoft-emmx.jpg'
+        color: "#f4978e",
+        url: "https://i.postimg.cc/CxHygGmS/screenshot-20261121-200838-com-microsoft-emmx.jpg"
       },
       {
         level: 10,
-        name: '青荔枝',
+        name: "青荔枝",
         radius: 104,
         score: 1024,
-        color: '#90be6d',
-        url: 'https://i.postimg.cc/htbFBLpP/screenshot-20261121-201003-com-microsoft-emmx.jpg'
+        color: "#90be6d",
+        url: "https://i.postimg.cc/htbFBLpP/screenshot-20261121-201003-com-microsoft-emmx.jpg"
       },
       {
         level: 11,
-        name: '大荔枝',
+        name: "大荔枝",
         radius: 116,
         score: 2048,
-        color: '#e63946',
-        url: 'https://i.postimg.cc/vZLRsr38/screenshot-20261121-200911-com-microsoft-emmx.jpg'
+        color: "#e63946",
+        url: "https://i.postimg.cc/vZLRsr38/screenshot-20261121-200911-com-microsoft-emmx.jpg"
       }
     ];
 
     const loadedImages = LEVELS.map(item => {
-      const img = new Image();
-      img.src = item.url;
-      return img;
+      const image = new Image();
+      image.src = item.url;
+      return image;
     });
 
-    const pokedexList = document.getElementById('pokedexList');
+    const pokedexList = document.getElementById("pokedexList");
 
     LEVELS.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'poke-item';
+      const element = document.createElement("div");
+      element.className = "poke-item";
 
-      div.innerHTML = `
+      element.innerHTML = `
         <div class="poke-thumb">
           <img src="${item.url}" alt="${item.name}">
         </div>
         <span class="poke-name">${item.name}</span>
       `;
 
-      pokedexList.appendChild(div);
+      pokedexList.appendChild(element);
     });
 
     let soundEnabled = true;
-    let audioCtx = null;
+    let audioContext = null;
 
     function ensureAudio() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioContext) {
+        const AudioContextClass =
+          window.AudioContext ||
+          window.webkitAudioContext;
 
-        if (AC) {
-          audioCtx = new AC();
+        if (AudioContextClass) {
+          audioContext = new AudioContextClass();
         }
       }
 
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+      if (
+        audioContext &&
+        audioContext.state === "suspended"
+      ) {
+        audioContext.resume();
       }
     }
 
-    function playSound(type, lvl = 0) {
+    function playSound(type, level = 0) {
       if (!soundEnabled) return;
 
       ensureAudio();
 
-      if (!audioCtx) return;
+      if (!audioContext) return;
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
 
-      if (type === 'drop') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+      if (type === "drop") {
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(280, now);
+        oscillator.frequency.exponentialRampToValueAtTime(
+          140,
+          now + 0.08
+        );
 
         gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          now + 0.08
+        );
 
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } else if (type === 'merge') {
-        const baseFreq = 320 + lvl * 48;
+        oscillator.start(now);
+        oscillator.stop(now + 0.08);
+      }
 
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(
-          baseFreq * 1.55,
+      if (type === "merge") {
+        const baseFrequency = 320 + level * 48;
+
+        oscillator.type = "triangle";
+        oscillator.frequency.setValueAtTime(
+          baseFrequency,
+          now
+        );
+        oscillator.frequency.exponentialRampToValueAtTime(
+          baseFrequency * 1.55,
           now + 0.14
         );
 
         gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          now + 0.16
+        );
 
-        osc.start(now);
-        osc.stop(now + 0.16);
-      } else if (type === 'fanfare') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const o = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
+        oscillator.start(now);
+        oscillator.stop(now + 0.16);
+      }
 
-          o.type = 'triangle';
-          o.connect(g);
-          g.connect(audioCtx.destination);
+      if (type === "fanfare") {
+        const frequencies = [
+          523.25,
+          659.25,
+          783.99,
+          1046.5
+        ];
 
-          const startTime = now + idx * 0.09;
+        frequencies.forEach((frequency, index) => {
+          const fanfareOscillator =
+            audioContext.createOscillator();
+          const fanfareGain =
+            audioContext.createGain();
+          const startTime = now + index * 0.09;
 
-          o.frequency.setValueAtTime(freq, startTime);
-          g.gain.setValueAtTime(0.2, startTime);
-          g.gain.exponentialRampToValueAtTime(
+          fanfareOscillator.type = "triangle";
+          fanfareOscillator.connect(fanfareGain);
+          fanfareGain.connect(audioContext.destination);
+
+          fanfareOscillator.frequency.setValueAtTime(
+            frequency,
+            startTime
+          );
+
+          fanfareGain.gain.setValueAtTime(
+            0.2,
+            startTime
+          );
+
+          fanfareGain.gain.exponentialRampToValueAtTime(
             0.001,
             startTime + 0.3
           );
 
-          o.start(startTime);
-          o.stop(startTime + 0.3);
+          fanfareOscillator.start(startTime);
+          fanfareOscillator.stop(startTime + 0.3);
         });
       }
     }
 
-    const LOGICAL_W = 400;
-    const LOGICAL_H = 600;
+    const LOGICAL_WIDTH = 400;
+    const LOGICAL_HEIGHT = 600;
     const SPAWN_Y = 54;
     const DANGER_Y = 108;
 
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+    const GRAVITY = 1280;
+    const SUB_STEPS = 8;
+    const RESTITUTION = 0.16;
 
-    const scoreEl = document.getElementById('scoreVal');
-    const bestEl = document.getElementById('bestVal');
-    const nextImgEl = document.getElementById('nextImg');
-    const toastEl = document.getElementById('toast');
-    const modalEl = document.getElementById('gameOverModal');
-    const finalScoreEl = document.getElementById('finalScore');
-    const finalMetaEl = document.getElementById('finalMeta');
+    /*
+     * 物理参数：
+     *
+     * AIR_DAMPING：
+     * 空中的轻微阻尼，避免小球碰撞后一直横向飞行。
+     *
+     * GROUND_DAMPING：
+     * 接触地面后的水平阻尼。数值适中，小球仍然会滑动一小段。
+     *
+     * ANGULAR_DAMPING：
+     * 旋转阻尼。不会立刻锁死旋转，也不会让旋转一直持续。
+     */
+    const AIR_DAMPING = 0.35;
+    const GROUND_DAMPING = 8.5;
+    const ANGULAR_DAMPING = 4.5;
+    const MAX_ANGULAR_SPEED = 12;
+    const ROLL_FACTOR = 0.55;
+
+    const STOP_LINEAR_SPEED = 0.28;
+    const STOP_ANGULAR_SPEED = 0.018;
+    const SLEEP_TIME = 0.18;
+
+    const canvas = document.getElementById("gameCanvas");
+    const context = canvas.getContext("2d");
+
+    const scoreElement = document.getElementById("scoreVal");
+    const bestElement = document.getElementById("bestVal");
+    const nextImageElement = document.getElementById("nextImg");
+    const toastElement = document.getElementById("toast");
+    const modalElement = document.getElementById("gameOverModal");
+    const finalScoreElement =
+      document.getElementById("finalScore");
+    const finalMetaElement =
+      document.getElementById("finalMeta");
 
     let bestScore = Number(
-      localStorage.getItem('big_lychee_best') || 0
+      localStorage.getItem("big_lychee_best") || 0
     );
 
-    bestEl.textContent = bestScore;
+    bestElement.textContent = bestScore;
 
     let balls = [];
     let particles = [];
+    let floatingTexts = [];
+
     let score = 0;
     let bigLycheeCount = 0;
     let currentType = 0;
     let nextType = 0;
-    let pointerX = LOGICAL_W / 2;
+    let pointerX = LOGICAL_WIDTH / 2;
+
     let canDrop = true;
     let isPointerDown = false;
     let isGameOver = false;
     let dangerTimer = 0;
     let showWarningLine = false;
-    let maxUnlockedSpawn = 0;
+    let maxUnlockedSpawn = 1;
     let idCounter = 1;
 
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        2.5
+      );
 
-      canvas.width = LOGICAL_W * dpr;
-      canvas.height = LOGICAL_H * dpr;
+      canvas.width = LOGICAL_WIDTH * dpr;
+      canvas.height = LOGICAL_HEIGHT * dpr;
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
     function pickSpawnType() {
-      const cap = Math.min(4, maxUnlockedSpawn);
-      const weights = [38, 30, 18, 10, 4].slice(0, cap + 1);
-      const total = weights.reduce((a, b) => a + b, 0);
+      const maxType = Math.min(
+        4,
+        maxUnlockedSpawn
+      );
 
-      let randomValue = Math.random() * total;
+      const weights = [
+        38,
+        30,
+        18,
+        10,
+        4
+      ].slice(0, maxType + 1);
 
-      for (let i = 0; i < weights.length; i++) {
-        if (randomValue < weights[i]) {
-          return i;
+      const totalWeight = weights.reduce(
+        (sum, value) => sum + value,
+        0
+      );
+
+      let randomValue = Math.random() * totalWeight;
+
+      for (
+        let index = 0;
+        index < weights.length;
+        index++
+      ) {
+        if (randomValue < weights[index]) {
+          return index;
         }
 
-        randomValue -= weights[i];
+        randomValue -= weights[index];
       }
 
       return 0;
     }
 
     function updateNextPreview() {
-      nextImgEl.src = LEVELS[nextType].url;
+      nextImageElement.src = LEVELS[nextType].url;
     }
 
-    function showToast(text) {
-      toastEl.textContent = text;
-      toastEl.classList.add('show');
+    function showToast(message) {
+      toastElement.textContent = message;
+      toastElement.classList.add("show");
 
-      clearTimeout(showToast._timer);
+      clearTimeout(showToast.timer);
 
-      showToast._timer = setTimeout(() => {
-        toastEl.classList.remove('show');
+      showToast.timer = setTimeout(() => {
+        toastElement.classList.remove("show");
       }, 2600);
     }
 
     function addScore(points) {
       score += points;
-      scoreEl.textContent = score;
+      scoreElement.textContent = score;
 
       if (score > bestScore) {
         bestScore = score;
-        bestEl.textContent = bestScore;
+        bestElement.textContent = bestScore;
 
         localStorage.setItem(
-          localStorage.setItem(
-          'big_lychee_best',
+          "big_lychee_best",
           String(bestScore)
         );
       }
     }
 
-    function clampAimX(x, typeIdx) {
-      const radius = LEVELS[typeIdx].radius;
+    function clampAimX(x, typeIndex) {
+      const radius = LEVELS[typeIndex].radius;
 
       return Math.max(
         radius + 4,
-        Math.min(LOGICAL_W - radius - 4, x)
+        Math.min(
+          LOGICAL_WIDTH - radius - 4,
+          x
+        )
       );
     }
 
-    function createBall(x, y, typeIdx, isMerged = false) {
-      const cfg = LEVELS[typeIdx];
+    function createBall(
+      x,
+      y,
+      typeIndex,
+      isMerged = false
+    ) {
+      const config = LEVELS[typeIndex];
 
-      if (typeIdx > maxUnlockedSpawn && typeIdx <= 4) {
-        maxUnlockedSpawn = typeIdx;
+      if (
+        typeIndex > maxUnlockedSpawn &&
+        typeIndex <= 4
+      ) {
+        maxUnlockedSpawn = typeIndex;
       }
 
       return {
         id: idCounter++,
-        type: typeIdx,
+        type: typeIndex,
         x,
         y,
         vx: 0,
         vy: isMerged ? -40 : 0,
         angle: 0,
-        va: 0,
-        r: cfg.radius,
-        mass: cfg.radius * cfg.radius,
+        angularVelocity: 0,
+        radius: config.radius,
+        mass: config.radius * config.radius,
         scale: isMerged ? 0.55 : 1,
         merged: false,
         hasCollided: isMerged,
+        grounded: false,
+        sleepTimer: 0,
         age: 0
       };
     }
 
-    function spawnBurst(x, y, color, count = 14, big = false) {
-      for (let i = 0; i < count; i++) {
+    function spawnBurst(
+      x,
+      y,
+      color,
+      count = 14,
+      isBig = false
+    ) {
+      for (let index = 0; index < count; index++) {
         const angle =
-          (Math.PI * 2 * i) / count +
+          (Math.PI * 2 * index) / count +
           (Math.random() - 0.5) * 0.4;
 
         const speed =
-          (big ? 160 : 90) +
-          Math.random() * (big ? 220 : 120);
+          (isBig ? 160 : 90) +
+          Math.random() * (isBig ? 220 : 120);
 
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - (big ? 80 : 20),
-          r: (big ? 5 : 3.5) + Math.random() * 4,
-          color: big
-            ? ['#ff4d6d', '#ffd166', '#06d6a0', '#ff9f1c'][i % 4]
+          vy:
+            Math.sin(angle) * speed -
+            (isBig ? 80 : 20),
+          radius:
+            (isBig ? 5 : 3.5) +
+            Math.random() * 4,
+          color: isBig
+            ? [
+                "#ff4d6d",
+                "#ffd166",
+                "#06d6a0",
+                "#ff9f1c"
+              ][index % 4]
             : color,
           alpha: 1
         });
       }
     }
 
+    function spawnFloatingText(
+      x,
+      y,
+      text = "zan！"
+    ) {
+      floatingTexts.push({
+        x,
+        y,
+        text,
+        vy: -42,
+        life: 0,
+        duration: 0.85,
+        scale: 0.75,
+        alpha: 1,
+        rotation:
+          (Math.random() - 0.5) * 0.12
+      });
+    }
+
     function resetGame() {
       balls = [];
       particles = [];
+      floatingTexts = [];
+
       score = 0;
       bigLycheeCount = 0;
+      currentType = 0;
       maxUnlockedSpawn = 1;
-      scoreEl.textContent = '0';
-      isGameOver = false;
+      pointerX = LOGICAL_WIDTH / 2;
+
       canDrop = true;
+      isGameOver = false;
       dangerTimer = 0;
       showWarningLine = false;
-      modalEl.classList.remove('active');
 
-      currentType = 0;
+      scoreElement.textContent = "0";
+      modalElement.classList.remove("active");
+
       nextType = pickSpawnType();
-      pointerX = LOGICAL_W / 2;
-
       updateNextPreview();
     }
 
@@ -751,51 +939,73 @@
 
       return (
         ((clientX - rect.left) / rect.width) *
-        LOGICAL_W
+        LOGICAL_WIDTH
       );
     }
 
     function dropBall() {
       if (!canDrop || isGameOver) return;
 
-      const dropX = clampAimX(pointerX, currentType);
-
-      balls.push(
-        createBall(dropX, SPAWN_Y, currentType, false)
+      const dropX = clampAimX(
+        pointerX,
+        currentType
       );
 
-      playSound('drop');
+      balls.push(
+        createBall(
+          dropX,
+          SPAWN_Y,
+          currentType,
+          false
+        )
+      );
+
+      playSound("drop");
 
       canDrop = false;
 
       setTimeout(() => {
-        if (!isGameOver) {
-          currentType = nextType;
-          nextType = pickSpawnType();
-          pointerX = clampAimX(pointerX, currentType);
+        if (isGameOver) return;
 
-          updateNextPreview();
-          canDrop = true;
-        }
+        currentType = nextType;
+        nextType = pickSpawnType();
+
+        pointerX = clampAimX(
+          pointerX,
+          currentType
+        );
+
+        updateNextPreview();
+        canDrop = true;
       }, 460);
     }
 
-    canvas.addEventListener('pointerdown', event => {
+    canvas.addEventListener("pointerdown", event => {
       if (isGameOver) return;
 
       ensureAudio();
 
       isPointerDown = true;
+
+      if (canvas.setPointerCapture) {
+        canvas.setPointerCapture(
+          event.pointerId
+        );
+      }
+
       pointerX = clampAimX(
         getStageX(event.clientX),
         currentType
       );
     });
 
-    window.addEventListener('pointermove', event => {
+    window.addEventListener("pointermove", event => {
       if (isGameOver) return;
 
-      if (isPointerDown || event.pointerType === 'mouse') {
+      if (
+        isPointerDown ||
+        event.pointerType === "mouse"
+      ) {
         const rect = canvas.getBoundingClientRect();
 
         if (
@@ -810,75 +1020,99 @@
       }
     });
 
-    window.addEventListener('pointerup', () => {
+    function finishPointerAction() {
       if (!isPointerDown) return;
 
       isPointerDown = false;
       dropBall();
-    });
+    }
+
+    window.addEventListener(
+      "pointerup",
+      finishPointerAction
+    );
+
+    window.addEventListener(
+      "pointercancel",
+      finishPointerAction
+    );
 
     document
-      .getElementById('restartBtn')
-      .addEventListener('click', resetGame);
+      .getElementById("restartBtn")
+      .addEventListener("click", resetGame);
 
     document
-      .getElementById('playAgainBtn')
-      .addEventListener('click', resetGame);
+      .getElementById("playAgainBtn")
+      .addEventListener("click", resetGame);
 
     document
-      .getElementById('soundBtn')
-      .addEventListener('click', event => {
+      .getElementById("soundBtn")
+      .addEventListener("click", event => {
         soundEnabled = !soundEnabled;
         event.currentTarget.textContent =
-          soundEnabled ? '🔊' : '🔇';
+          soundEnabled ? "🔊" : "🔇";
       });
 
-    const GRAVITY = 1280;
-    const SUB_STEPS = 8;
-    const RESTITUTION = 0.16;
-
-    /*
-     * 旋转修复参数：
-     * 1. ANGULAR_DAMPING：持续削弱角速度，避免旋转永远不停。
-     * 2. MAX_ANGULAR_SPEED：限制碰撞产生的异常高速旋转。
-     * 3. FLOOR_FRICTION：落地后平滑衰减旋转。
-     */
-    const ANGULAR_DAMPING = 8;
-    const MAX_ANGULAR_SPEED = 18;
-    const FLOOR_FRICTION = 12;
-
     function clampAngularVelocity(ball) {
-      ball.va = Math.max(
+      ball.angularVelocity = Math.max(
         -MAX_ANGULAR_SPEED,
-        Math.min(MAX_ANGULAR_SPEED, ball.va)
+        Math.min(
+          MAX_ANGULAR_SPEED,
+          ball.angularVelocity
+        )
       );
+    }
+
+    function updateSleepState(ball, dt) {
+      const isSlow =
+        Math.abs(ball.vx) < STOP_LINEAR_SPEED &&
+        Math.abs(ball.vy) < STOP_LINEAR_SPEED &&
+        Math.abs(ball.angularVelocity) <
+          STOP_ANGULAR_SPEED;
+
+      if (ball.grounded && isSlow) {
+        ball.sleepTimer += dt;
+      } else {
+        ball.sleepTimer = 0;
+      }
+
+      if (ball.sleepTimer >= SLEEP_TIME) {
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.angularVelocity = 0;
+      }
     }
 
     function stepPhysics(dt) {
       const subDt = dt / SUB_STEPS;
       const mergePairs = [];
 
-      for (let step = 0; step < SUB_STEPS; step++) {
-        for (let i = 0; i < balls.length; i++) {
-          const ball = balls[i];
+      for (
+        let step = 0;
+        step < SUB_STEPS;
+        step++
+      ) {
+        for (const ball of balls) {
+          ball.grounded = false;
 
-          /*
-           * 核心修复：
-           * 每个物理子步都对角速度进行指数衰减。
-           * 这样旋转不会因为一次碰撞而永久保持。
-           */
-          ball.va *= Math.exp(-ANGULAR_DAMPING * subDt);
-          clampAngularVelocity(ball);
+          // 空气中的轻微水平阻尼
+          ball.vx *= Math.exp(
+            -AIR_DAMPING * subDt
+          );
+
+          // 轻微旋转阻尼
+          ball.angularVelocity *= Math.exp(
+            -ANGULAR_DAMPING * subDt
+          );
 
           ball.vy += GRAVITY * subDt;
+
           ball.x += ball.vx * subDt;
           ball.y += ball.vy * subDt;
-          ball.angle += ball.va * subDt;
 
-          /*
-           * 防止 angle 长时间累积后数值过大，
-           * 避免旋转计算出现精度问题。
-           */
+          ball.angle +=
+            ball.angularVelocity * subDt;
+
           if (
             ball.angle > Math.PI * 2 ||
             ball.angle < -Math.PI * 2
@@ -886,236 +1120,329 @@
             ball.angle %= Math.PI * 2;
           }
 
-          // 左右墙壁碰撞
-          if (ball.x - ball.r < 0) {
-            ball.x = ball.r;
-            ball.vx = Math.abs(ball.vx) * RESTITUTION;
-            ball.va *= 0.9;
-          } else if (ball.x + ball.r > LOGICAL_W) {
-            ball.x = LOGICAL_W - ball.r;
-            ball.vx = -Math.abs(ball.vx) * RESTITUTION;
-            ball.va *= 0.9;
+          // 左墙
+          if (ball.x - ball.radius < 0) {
+            ball.x = ball.radius;
+            ball.vx =
+              Math.abs(ball.vx) * RESTITUTION;
+            ball.angularVelocity *= 0.5;
           }
 
-          // 底部地面碰撞
-          if (ball.y + ball.r > LOGICAL_H) {
-            ball.y = LOGICAL_H - ball.r;
+          // 右墙
+          if (
+            ball.x + ball.radius >
+            LOGICAL_WIDTH
+          ) {
+            ball.x =
+              LOGICAL_WIDTH - ball.radius;
 
-            const impactVelocity = ball.vy;
+            ball.vx =
+              -Math.abs(ball.vx) * RESTITUTION;
 
-            /*
-             * 小幅度落地速度直接归零，避免球体在地面
-             * 持续进行极小幅度弹跳并不断触发旋转。
-             */
-            if (impactVelocity > 0) {
-              if (impactVelocity < 20) {
+            ball.angularVelocity *= 0.5;
+          }
+
+          // 地面
+          if (
+            ball.y + ball.radius >=
+            LOGICAL_HEIGHT
+          ) {
+            ball.y =
+              LOGICAL_HEIGHT - ball.radius;
+
+            ball.grounded = true;
+            ball.hasCollided = true;
+
+            if (ball.vy > 0) {
+              if (ball.vy < 24) {
                 ball.vy = 0;
               } else {
-                ball.vy = -impactVelocity * RESTITUTION;
+                ball.vy =
+                  -ball.vy * RESTITUTION;
               }
             }
 
-            ball.vx *= 0.988;
-
             /*
-             * 使用平滑插值处理滚动角速度，
-             * 不再每一帧强行重置 va，避免旋转被卡在某个状态。
+             * 适度水平阻尼：
+             * 保留一点滑动感，但会逐渐停下。
              */
-            const targetAngularVelocity =
-              (ball.vx / Math.max(ball.r, 1)) * 0.85;
-
-            const floorBlend = Math.min(
-              1,
-              FLOOR_FRICTION * subDt
+            ball.vx *= Math.exp(
+              -GROUND_DAMPING * subDt
             );
 
-            ball.va +=
-              (targetAngularVelocity - ball.va) *
-              floorBlend;
+            /*
+             * 根据水平速度产生一点滚动。
+             * 由于角速度本身有阻尼，
+             * 所以不会出现黏住旋转的问题。
+             */
+            if (Math.abs(ball.vx) > 0.35) {
+              const targetAngularVelocity =
+                (ball.vx /
+                  Math.max(ball.radius, 1)) *
+                ROLL_FACTOR;
 
-            ball.hasCollided = true;
+              ball.angularVelocity +=
+                (targetAngularVelocity -
+                  ball.angularVelocity) *
+                Math.min(1, 10 * subDt);
+            } else {
+              ball.vx *= Math.exp(
+                -14 * subDt
+              );
+
+              ball.angularVelocity *= Math.exp(
+                -12 * subDt
+              );
+            }
           }
 
           clampAngularVelocity(ball);
-
-          /*
-           * 球体完全静止时清零残余速度。
-           * 这可以消除最后一帧留下的微小旋转。
-           */
-          if (
-            Math.abs(ball.vx) < 0.35 &&
-            Math.abs(ball.vy) < 0.35 &&
-            Math.abs(ball.va) < 0.025 &&
-            ball.y + ball.r >= LOGICAL_H - 0.5
-          ) {
-            ball.vx = 0;
-            ball.vy = 0;
-            ball.va = 0;
-          }
+          updateSleepState(ball, subDt);
         }
 
-        // 圆与圆碰撞检测
-        for (let i = 0; i < balls.length; i++) {
-          const ballA = balls[i];
+        // 小球之间的碰撞
+        for (
+          let firstIndex = 0;
+          firstIndex < balls.length;
+          firstIndex++
+        ) {
+          const ballA = balls[firstIndex];
 
           if (ballA.merged) continue;
 
-          for (let j = i + 1; j < balls.length; j++) {
-            const ballB = balls[j];
+          for (
+            let secondIndex = firstIndex + 1;
+            secondIndex < balls.length;
+            secondIndex++
+          ) {
+            const ballB = balls[secondIndex];
 
             if (ballB.merged) continue;
 
             const dx = ballB.x - ballA.x;
             const dy = ballB.y - ballA.y;
-            const minDistance = ballA.r + ballB.r;
-            const distanceSquared = dx * dx + dy * dy;
 
-            if (distanceSquared < minDistance * minDistance) {
-              ballA.hasCollided = true;
-              ballB.hasCollided = true;
+            const minDistance =
+              ballA.radius + ballB.radius;
 
-              // 同等级触发合成
-              if (ballA.type === ballB.type) {
-                ballA.merged = true;
-                ballB.merged = true;
-                ballB.merged = true;
-                mergePairs.push([ballA, ballB]);
-                break;
-              }
+            const distanceSquared =
+              dx * dx + dy * dy;
 
-              // 不同等级物理推开
-              const distance = Math.sqrt(distanceSquared) || 0.001;
-              const nx = dx / distance;
-              const ny = dy / distance;
-              const overlap = minDistance - distance;
-              const totalMass = ballA.mass + ballB.mass;
-
-              const ratioA = ballB.mass / totalMass;
-              const ratioB = ballA.mass / totalMass;
-
-              ballA.x -= nx * overlap * ratioA * 0.85;
-              ballA.y -= ny * overlap * ratioA * 0.85;
-              ballB.x += nx * overlap * ratioB * 0.85;
-              ballB.y += ny * overlap * ratioB * 0.85;
-
-              const relativeVx = ballB.vx - ballA.vx;
-              const relativeVy = ballB.vy - ballA.vy;
-
-              const velocityAlongNormal =
-                relativeVx * nx + relativeVy * ny;
-
-              if (velocityAlongNormal < 0) {
-                const impulse =
-                  -(1 + RESTITUTION) *
-                  velocityAlongNormal /
-                  (1 / ballA.mass + 1 / ballB.mass);
-
-                const impulseX = impulse * nx;
-                const impulseY = impulse * ny;
-
-                ballA.vx -= impulseX / ballA.mass;
-                ballA.vy -= impulseY / ballA.mass;
-
-                ballB.vx += impulseX / ballB.mass;
-                ballB.vy += impulseY / ballB.mass;
-
-                // 切向摩擦
-                const tx = -ny;
-                const ty = nx;
-
-                const velocityAlongTangent =
-                  relativeVx * tx + relativeVy * ty;
-
-                const frictionImpulse =
-                  -velocityAlongTangent *
-                  0.15 /
-                  (1 / ballA.mass + 1 / ballB.mass);
-
-                ballA.vx -=
-                  (frictionImpulse * tx) / ballA.mass;
-
-                ballA.vy -=
-                  (frictionImpulse * ty) / ballA.mass;
-
-                ballB.vx +=
-                  (frictionImpulse * tx) / ballB.mass;
-
-                ballB.vy +=
-                  (frictionImpulse * ty) / ballB.mass;
-
-                /*
-                 * 限制碰撞带来的角速度变化，
-                 * 防止多个子步重复碰撞时旋转速度异常累积。
-                 */
-                const spinChangeA =
-                  (velocityAlongTangent * 0.012) /
-                  Math.max(ballA.r * 0.05, 1);
-
-                const spinChangeB =
-                  (velocityAlongTangent * 0.012) /
-                  Math.max(ballB.r * 0.05, 1);
-
-                ballA.va -= spinChangeA;
-                ballB.va += spinChangeB;
-
-                clampAngularVelocity(ballA);
-                clampAngularVelocity(ballB);
-              }
+            if (
+              distanceSquared >=
+              minDistance * minDistance
+            ) {
+              continue;
             }
+
+            ballA.hasCollided = true;
+            ballB.hasCollided = true;
+
+            // 同等级合成
+            if (ballA.type === ballB.type) {
+              ballA.merged = true;
+              ballB.merged = true;
+
+              mergePairs.push([ballA, ballB]);
+              break;
+            }
+
+            const distance =
+              Math.sqrt(distanceSquared);
+
+            let normalX;
+            let normalY;
+
+            if (distance < 0.0001) {
+              normalX = 1;
+              normalY = 0;
+            } else {
+              normalX = dx / distance;
+              normalY = dy / distance;
+            }
+
+            const safeDistance =
+              Math.max(distance, 0.0001);
+
+            const overlap =
+              minDistance - safeDistance;
+
+            const totalMass =
+              ballA.mass + ballB.mass;
+
+            const moveRatioA =
+              ballB.mass / totalMass;
+
+            const moveRatioB =
+              ballA.mass / totalMass;
+
+            /*
+             * 完全消除重叠，避免两个球互相黏住。
+             */
+            ballA.x -=
+              normalX *
+              overlap *
+              moveRatioA;
+
+            ballA.y -=
+              normalY *
+              overlap *
+              moveRatioA;
+
+            ballB.x +=
+              normalX *
+              overlap *
+              moveRatioB;
+
+            ballB.y +=
+              normalY *
+              overlap *
+              moveRatioB;
+
+            const relativeVx =
+              ballB.vx - ballA.vx;
+
+            const relativeVy =
+              ballB.vy - ballA.vy;
+
+            const velocityAlongNormal =
+              relativeVx * normalX +
+              relativeVy * normalY;
+
+            if (velocityAlongNormal < 0) {
+              const impulse =
+                -(1 + RESTITUTION) *
+                velocityAlongNormal /
+                (1 / ballA.mass +
+                  1 / ballB.mass);
+
+              const impulseX =
+                impulse * normalX;
+
+              const impulseY =
+                impulse * normalY;
+
+              ballA.vx -=
+                impulseX / ballA.mass;
+
+              ballA.vy -=
+                impulseY / ballA.mass;
+
+              ballB.vx +=
+                impulseX / ballB.mass;
+
+              ballB.vy +=
+                impulseY / ballB.mass;
+
+              /*
+               * 轻微切向摩擦。
+               * 只减少横向相对滑动，不给小球注入角速度。
+               */
+              const tangentX = -normalY;
+              const tangentY = normalX;
+
+              const tangentVelocity =
+                relativeVx * tangentX +
+                relativeVy * tangentY;
+
+              const frictionImpulse =
+                -tangentVelocity *
+                0.055 /
+                (1 / ballA.mass +
+                  1 / ballB.mass);
+
+              ballA.vx -=
+                (frictionImpulse * tangentX) /
+                ballA.mass;
+
+              ballA.vy -=
+                (frictionImpulse * tangentY) /
+                ballA.mass;
+
+              ballB.vx +=
+                (frictionImpulse * tangentX) /
+                ballB.mass;
+
+              ballB.vy +=
+                (frictionImpulse * tangentY) /
+                ballB.mass;
+            }
+
+            /*
+             * 这里不修改 angularVelocity。
+             * 这样碰撞不会不断制造新的旋转。
+             */
           }
         }
       }
 
-      // 执行合成升级
+      // 执行合成
       if (mergePairs.length > 0) {
         balls = balls.filter(ball => !ball.merged);
 
         for (const [ballA, ballB] of mergePairs) {
-          const middleX = (ballA.x + ballB.x) * 0.5;
-          const middleY = (ballA.y + ballB.y) * 0.5;
+          const middleX =
+            (ballA.x + ballB.x) * 0.5;
+
+          const middleY =
+            (ballA.y + ballB.y) * 0.5;
+
+          // 每次合成都弹出 zan！
+          spawnFloatingText(
+            middleX,
+            middleY,
+            "zan！"
+          );
+
           const nextLevel = ballA.type + 1;
 
           if (nextLevel < LEVELS.length) {
-            const cfg = LEVELS[nextLevel];
+            const config = LEVELS[nextLevel];
 
-            const clampedX = Math.max(
-              cfg.radius,
-              Math.min(LOGICAL_W - cfg.radius, middleX)
+            const newX = Math.max(
+              config.radius,
+              Math.min(
+                LOGICAL_WIDTH - config.radius,
+                middleX
+              )
             );
 
-            const clampedY = Math.min(
-              LOGICAL_H - cfg.radius,
+            const newY = Math.min(
+              LOGICAL_HEIGHT - config.radius,
               middleY
             );
 
             balls.push(
               createBall(
-                clampedX,
-                clampedY,
+                newX,
+                newY,
                 nextLevel,
                 true
               )
             );
 
-            addScore(cfg.score);
+            addScore(config.score);
 
             spawnBurst(
-              clampedX,
-              clampedY,
-              cfg.color,
+              newX,
+              newY,
+              config.color,
               16,
-              nextLevel === LEVELS.length - 1
+              nextLevel === LEVELS.length      nextLevel === LEVELS.length - 1
             );
 
-            if (nextLevel === LEVELS.length - 1) {
+            if (
+              nextLevel ===
+              LEVELS.length - 1
+            ) {
               bigLycheeCount++;
-              playSound('fanfare');
+              playSound("fanfare");
 
               showToast(
-                '🎉 太强啦！成功合成终极【大荔枝】！'
+                "🎉 太强啦！成功合成终极【大荔枝】！"
               );
             } else {
-              playSound('merge', nextLevel);
+              playSound("merge", nextLevel);
             }
           } else {
             addScore(4096);
@@ -1123,20 +1450,21 @@
             spawnBurst(
               middleX,
               middleY,
-              '#e63946',
+              "#e63946",
               36,
               true
             );
 
-      playSound('fanfare');
+            playSound("fanfare");
 
             showToast(
-              '💥 双荔临门！大荔枝清场暴击 +4096 分！'
+              "💥 双荔临门！大荔枝清场暴击 +4096 分！"
             );
           }
         }
       }
 
+      // 警戒线检测
       let anyNearTop = false;
       let anyOverTop = false;
 
@@ -1150,20 +1478,32 @@
           );
         }
 
-        if (ball.hasCollided && ball.age > 0.8) {
-          if (ball.y - ball.r < DANGER_Y + 45) {
+        if (
+          ball.hasCollided &&
+          ball.age > 0.8
+        ) {
+          if (
+            ball.y - ball.radius <
+            DANGER_Y + 45
+          ) {
             anyNearTop = true;
           }
 
-          if (ball.y - ball.r < DANGER_Y) {
+          if (
+            ball.y - ball.radius <
+            DANGER_Y
+          ) {
             anyOverTop = true;
           }
         }
 
         clampAngularVelocity(ball);
 
-        if (Math.abs(ball.va) < 0.025) {
-          ball.va = 0;
+        if (
+          Math.abs(ball.angularVelocity) <
+          STOP_ANGULAR_SPEED
+        ) {
+          ball.angularVelocity = 0;
         }
       }
 
@@ -1172,7 +1512,10 @@
       if (anyOverTop) {
         dangerTimer += dt;
 
-        if (dangerTimer >= 2.0 && !isGameOver) {
+        if (
+          dangerTimer >= 2 &&
+          !isGameOver
+        ) {
           triggerGameOver();
         }
       } else {
@@ -1183,8 +1526,12 @@
       }
 
       // 粒子更新
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const particle = particles[i];
+      for (
+        let index = particles.length - 1;
+        index >= 0;
+        index--
+      ) {
+        const particle = particles[index];
 
         particle.vy += 480 * dt;
         particle.x += particle.vx * dt;
@@ -1192,7 +1539,41 @@
         particle.alpha -= dt * 1.6;
 
         if (particle.alpha <= 0) {
-          particles.splice(i, 1);
+          particles.splice(index, 1);
+        }
+      }
+
+      // zan！文字更新
+      for (
+        let index = floatingTexts.length - 1;
+        index >= 0;
+        index--
+      ) {
+        const floatingText = floatingTexts[index];
+
+        floatingText.life += dt;
+        floatingText.y +=
+          floatingText.vy * dt;
+        floatingText.vy += 14 * dt;
+
+        const progress =
+          floatingText.life /
+          floatingText.duration;
+
+        floatingText.alpha = Math.max(
+          0,
+          1 - progress
+        );
+
+        floatingText.scale =
+          0.75 +
+          Math.min(0.35, floatingText.life * 1.8);
+
+        if (
+          floatingText.life >=
+          floatingText.duration
+        ) {
+          floatingTexts.splice(index, 1);
         }
       }
     }
@@ -1200,11 +1581,12 @@
     function triggerGameOver() {
       isGameOver = true;
 
-      finalScoreEl.textContent = score;
-      finalMetaEl.textContent =
+      finalScoreElement.textContent = score;
+
+      finalMetaElement.textContent =
         `本局合成大荔枝：${bigLycheeCount} 颗 ｜ 历史最高：${bestScore}`;
 
-      modalEl.classList.add('active');
+      modalElement.classList.add("active");
     }
 
     function drawFruitCircle(
@@ -1212,19 +1594,19 @@
       y,
       radius,
       angle,
-      typeIdx,
+      typeIndex,
       scale = 1
     ) {
-      const cfg = LEVELS[typeIdx];
-      const img = loadedImages[typeIdx];
+      const config = LEVELS[typeIndex];
+      const image = loadedImages[typeIndex];
       const drawRadius = radius * scale;
 
-      ctx.save();
-      ctx.translate(x, y);
+      context.save();
+      context.translate(x, y);
 
-      // 柔和投影
-      ctx.beginPath();
-      ctx.arc(
+      // 阴影
+      context.beginPath();
+      context.arc(
         0,
         2.5,
         drawRadius,
@@ -1232,16 +1614,17 @@
         Math.PI * 2
       );
 
-      ctx.fillStyle = 'rgba(90, 40, 35, 0.14)';
-      ctx.fill();
+      context.fillStyle =
+        "rgba(90, 40, 35, 0.14)";
+      context.fill();
 
-      ctx.rotate(angle);
+      context.rotate(angle);
 
-      // 圆形裁切区域
-      ctx.save();
+      // 圆形图片裁切
+      context.save();
 
-      ctx.beginPath();
-      ctx.arc(
+      context.beginPath();
+      context.arc(
         0,
         0,
         drawRadius,
@@ -1249,33 +1632,37 @@
         Math.PI * 2
       );
 
-      ctx.clip();
+      context.clip();
 
-      // 图片加载中的底色
-      ctx.fillStyle = cfg.color;
-      ctx.fillRect(
+      context.fillStyle = config.color;
+
+      context.fillRect(
         -drawRadius,
         -drawRadius,
         drawRadius * 2,
         drawRadius * 2
       );
 
-      if (img && img.complete && img.naturalWidth > 0) {
+      if (
+        image &&
+        image.complete &&
+        image.naturalWidth > 0
+      ) {
         const side = Math.min(
-          img.naturalWidth,
-          img.naturalHeight
+          image.naturalWidth,
+          image.naturalHeight
         );
 
-        const sx =
-          (img.naturalWidth - side) * 0.5;
+        const sourceX =
+          (image.naturalWidth - side) * 0.5;
 
-        const sy =
-          (img.naturalHeight - side) * 0.5;
+        const sourceY =
+          (image.naturalHeight - side) * 0.5;
 
-        ctx.drawImage(
-          img,
-          sx,
-          sy,
+        context.drawImage(
+          image,
+          sourceX,
+          sourceY,
           side,
           side,
           -drawRadius,
@@ -1284,43 +1671,51 @@
           drawRadius * 2
         );
       } else {
-        ctx.fillStyle = '#fff';
-        ctx.font =
-          `bold ${Math.max(10, drawRadius * 0.42)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(cfg.name, 0, 0);
+        context.fillStyle = "#ffffff";
+        context.font =
+          `bold ${Math.max(
+            10,
+            drawRadius * 0.42
+          )}px sans-serif`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(
+          config.name,
+          0,
+          0
+        );
       }
 
-      ctx.restore();
+      context.restore();
 
-      // 球面高光和描边
-      const gradient = ctx.createRadialGradient(
-        -drawRadius * 0.32,
-        -drawRadius * 0.35,
-        drawRadius * 0.08,
-        0,
-        0,
-        drawRadius
-      );
+      // 高光
+      const gradient =
+        context.createRadialGradient(
+          -drawRadius * 0.32,
+          -drawRadius * 0.35,
+          drawRadius * 0.08,
+          0,
+          0,
+          drawRadius
+        );
 
       gradient.addColorStop(
         0,
-        'rgba(255, 255, 255, 0.38)'
+        "rgba(255, 255, 255, 0.38)"
       );
 
       gradient.addColorStop(
         0.45,
-        'rgba(255, 255, 255, 0)'
+        "rgba(255, 255, 255, 0)"
       );
 
       gradient.addColorStop(
         1,
-        'rgba(60, 20, 20, 0.18)'
+        "rgba(60, 20, 20, 0.18)"
       );
 
-      ctx.beginPath();
-      ctx.arc(
+      context.beginPath();
+      context.arc(
         0,
         0,
         drawRadius,
@@ -1328,47 +1723,98 @@
         Math.PI * 2
       );
 
-      ctx.fillStyle = gradient;
-      ctx.fill();
+      context.fillStyle = gradient;
+      context.fill();
 
-      ctx.lineWidth = Math.max(
+      context.lineWidth = Math.max(
         2,
         drawRadius * 0.055
       );
 
-      ctx.strokeStyle = cfg.color;
-      ctx.stroke();
+      context.strokeStyle = config.color;
+      context.stroke();
 
-      ctx.restore();
+      context.restore();
+    }
+
+    function drawFloatingTexts() {
+      for (const floatingText of floatingTexts) {
+        context.save();
+
+        context.globalAlpha =
+          floatingText.alpha;
+
+        context.translate(
+          floatingText.x,
+          floatingText.y
+        );
+
+        context.rotate(
+          floatingText.rotation
+        );
+
+        context.scale(
+          floatingText.scale,
+          floatingText.scale
+        );
+
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.font =
+          "900 30px Arial, sans-serif";
+
+        context.lineWidth = 6;
+        context.lineJoin = "round";
+        context.strokeStyle =
+          "rgba(255, 255, 255, 0.9)";
+        context.strokeText(
+          floatingText.text,
+          0,
+          0
+        );
+
+        context.fillStyle = "#d9385a";
+        context.fillText(
+          floatingText.text,
+          0,
+          0
+        );
+
+        context.restore();
+      }
     }
 
     function render(time) {
-      ctx.clearRect(
+      context.clearRect(
         0,
         0,
-        LOGICAL_W,
-        LOGICAL_H
+        LOGICAL_WIDTH,
+        LOGICAL_HEIGHT
       );
 
-      // 瞄准辅助线和待落果实
+      // 瞄准线和待落水果
       if (canDrop && !isGameOver) {
         const aimX = clampAimX(
           pointerX,
           currentType
         );
 
-        ctx.save();
+        context.save();
 
-        ctx.beginPath();
-        ctx.setLineDash([6, 6]);
-        ctx.moveTo(aimX, SPAWN_Y);
-        ctx.lineTo(aimX, LOGICAL_H);
-        ctx.strokeStyle =
-          'rgba(217, 56, 90, 0.32)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        context.beginPath();
+        context.setLineDash([6, 6]);
+        context.moveTo(aimX, SPAWN_Y);
+        context.lineTo(
+          aimX,
+          LOGICAL_HEIGHT
+        );
 
-        ctx.restore();
+        context.strokeStyle =
+          "rgba(217, 56, 90, 0.32)";
+        context.lineWidth = 2;
+        context.stroke();
+
+        context.restore();
 
         drawFruitCircle(
           aimX,
@@ -1381,31 +1827,38 @@
       }
 
       // 警戒线
-      if (showWarningLine || dangerTimer > 0) {
+      if (
+        showWarningLine ||
+        dangerTimer > 0
+      ) {
         const pulse =
           0.45 +
           0.45 * Math.sin(time * 0.012);
 
-        ctx.save();
+        context.save();
 
-        ctx.beginPath();
-        ctx.setLineDash([10, 6]);
-        ctx.moveTo(0, DANGER_Y);
-        ctx.lineTo(LOGICAL_W, DANGER_Y);
-        ctx.strokeStyle =
+        context.beginPath();
+        context.setLineDash([10, 6]);
+        context.moveTo(0, DANGER_Y);
+        context.lineTo(
+          LOGICAL_WIDTH,
+          DANGER_Y
+        );
+
+        context.strokeStyle =
           `rgba(230, 57, 70, ${pulse})`;
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        context.lineWidth = 3;
+        context.stroke();
 
-        ctx.restore();
+        context.restore();
       }
 
-      // 绘制所有小球
+      // 绘制水果
       for (const ball of balls) {
         drawFruitCircle(
           ball.x,
           ball.y,
-          ball.r,
+          ball.radius,
           ball.angle,
           ball.type,
           ball.scale
@@ -1414,32 +1867,35 @@
 
       // 绘制粒子
       for (const particle of particles) {
-        ctx.save();
+        context.save();
 
-        ctx.globalAlpha = Math.max(
+        context.globalAlpha = Math.max(
           0,
           particle.alpha
         );
 
-        ctx.beginPath();
-        ctx.arc(
+        context.beginPath();
+        context.arc(
           particle.x,
           particle.y,
-          particle.r,
+          particle.radius,
           0,
           Math.PI * 2
         );
 
-        ctx.fillStyle = particle.color;
-        ctx.fill();
+        context.fillStyle = particle.color;
+        context.fill();
 
-        ctx.restore();
+        context.restore();
       }
+
+      // 绘制 zan！文字
+      drawFloatingTexts();
     }
 
     let lastTime = performance.now();
 
-    function loop(now) {
+    function gameLoop(now) {
       const dt = Math.min(
         0.032,
         (now - lastTime) / 1000
@@ -1452,11 +1908,12 @@
       }
 
       render(now);
-      requestAnimationFrame(loop);
+      requestAnimationFrame(gameLoop);
     }
 
     resetGame();
-    requestAnimationFrame(loop);
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
+        
