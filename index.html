@@ -1,0 +1,3602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
+
+  <title>合成大荔枝</title>
+
+  <style>
+    :root {
+      --bg-top: #fff6ea;
+      --bg-bottom: #fde2e4;
+      --box-bg: #fffdf9;
+      --box-border: #d98a6c;
+      --floor-bg: #c97053;
+      --primary: #d9385a;
+      --text-main: #4a2c2a;
+      --text-sub: #8c625e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 12px 10px 24px;
+      overflow-x: hidden;
+      color: var(--text-main);
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+      background: linear-gradient(
+        180deg,
+        var(--bg-top) 0%,
+        var(--bg-bottom) 100%
+      );
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 顶部信息栏 */
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 2px solid rgba(217, 138, 108, 0.3);
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(217, 56, 90, 0.08);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .scores {
+      display: flex;
+      gap: 12px;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .scores b {
+      color: var(--text-main);
+      font-size: 16px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .next-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 8px;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff4f2;
+      border: 1.5px solid rgba(217, 56, 90, 0.2);
+      border-radius: 12px;
+    }
+
+    .next-preview {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #f3e5e0;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .next-preview img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      font-size: 16px;
+      background: #fff;
+      border: 1.5px solid rgba(217, 138, 108, 0.35);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    #restartBtn {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    /* 游戏容器 */
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 400 / 600;
+      overflow: hidden;
+      background: var(--box-bg);
+      border-top: 2px dashed rgba(217, 138, 108, 0.35);
+      border-right: 5px solid var(--box-border);
+      border-bottom: 14px solid var(--floor-bg);
+      border-left: 5px solid var(--box-border);
+      border-radius: 12px 12px 18px 18px;
+      box-shadow:
+        0 14px 32px rgba(140, 70, 60, 0.16),
+        inset 0 -6px 16px rgba(201, 112, 83, 0.08);
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* 游戏提示 */
+
+    .toast {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      z-index: 5;
+      width: max-content;
+      max-width: 96%;
+      padding: 8px 16px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, #ff4d6d, #d9385a);
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(217, 56, 90, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-20px);
+      transition:
+        opacity 0.28s ease,
+        transform 0.28s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 通用弹窗 */
+
+    .modal {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(58, 28, 28, 0.58);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.22s ease,
+        visibility 0.22s ease;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 300px;
+      padding: 24px 20px;
+      text-align: center;
+      background: #fffdf9;
+      border: 3px solid #f7cad0;
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      transform: scale(0.9);
+      transition: transform 0.25s ease;
+    }
+
+    .modal.active .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-card h2 {
+      margin-bottom: 8px;
+      color: var(--primary);
+      font-size: 24px;
+    }
+
+    .modal-score {
+      margin: 6px 0;
+      color: var(--text-main);
+      font-size: 40px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-meta {
+      margin-bottom: 18px;
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .primary-btn {
+      padding: 12px 32px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff5c7c, #d9385a);
+      border: 0;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(217, 56, 90, 0.35);
+      cursor: pointer;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 重开确认 */
+
+    #restartModal {
+      z-index: 20;
+    }
+
+    .confirm-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .confirm-actions button {
+      flex: 1;
+      padding: 11px 8px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      color: var(--text-sub);
+      background: #fff2ed;
+      border: 1.5px solid #efc5b8;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 进化图鉴 */
+
+    .pokedex {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(217, 138, 108, 0.28);
+      border-radius: 16px;
+    }
+
+    .pokedex-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pokedex-list {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: 8px;
+      column-gap: 2px;
+    }
+
+    .poke-item {
+      grid-column: span 2;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .poke-item:nth-child(7) {
+      grid-column: 2 / span 2;
+    }
+
+    .poke-thumb {
+      width: 29px;
+      height: 29px;
+      overflow: hidden;
+      background: #f3e5e0;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+    }
+
+    .poke-thumb img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .poke-name {
+      color: var(--text-sub);
+      font-size: 10px;
+      white-space: nowrap;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    @media (max-width: 360px) {
+      .header {
+        padding: 9px 10px;
+      }
+
+      .brand h1 {
+        font-size: 18px;
+      }
+
+      .scores {
+        gap: 6px;
+        font-size: 12px;
+      }
+
+      .scores b {
+        font-size: 14px;
+      }
+
+      .header-right {
+        gap: 5px;
+      }
+
+      .next-box {
+        padding-right: 5px;
+        padding-left: 5px;
+      }
+
+      .next-box > span {
+        display: none;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+
+      .poke-name {
+        font-size: 9px;
+      }
+
+      .pokedex {
+        padding: 9px 7px;
+      }
+
+      .pokedex-title {
+        font-size: 11px;
+      }
+
+      .toast {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 320px) {
+      .brand h1 {
+        font-size: 17px;
+      }
+
+      .scores {
+        font-size: 11px;
+      }
+
+      .scores b {
+        font-size: 13px;
+      }
+
+      .poke-thumb {
+        width: 26px;
+        height: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-wrap">
+
+    <div class="header">
+      <div class="brand">
+        <h1>合成大荔枝</h1>
+
+        <div class="scores">
+          <span>得分 <b id="scoreVal">0</b></span>
+          <span>最高 <b id="bestVal">0</b></span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="next-box">
+          <span>下一个</span>
+
+          <div class="next-preview">
+            <img id="nextImg" alt="下一个水果" />
+          </div>
+        </div>
+
+        <button
+          class="icon-btn"
+          id="soundBtn"
+          title="音效开关"
+          aria-label="音效开关"
+        >
+          🔊
+        </button>
+
+        <button
+          class="icon-btn"
+          id="restartBtn"
+          title="重新开始"
+          aria-label="重新开始"
+        >
+          ↻
+        </button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="toast" id="toast"></div>
+
+      <div class="modal" id="gameOverModal">
+        <div class="modal-card">
+          <h2>篮子装满啦！</h2>
+
+          <div class="modal-score" id="finalScore">
+            0
+          </div>
+
+          <div class="modal-meta" id="finalMeta">
+            本局合成大荔枝：0 颗
+          </div>
+
+          <button
+            class="primary-btn"
+            id="playAgainBtn"
+          >
+            再来一局
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="modal"
+        id="restartModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="restartTitle"
+      >
+        <div class="modal-card">
+          <h2 id="restartTitle">重新开始？</h2>
+
+          <div class="modal-meta">
+            当前游戏进度将会清空，<br />
+            历史最高分会继续保留。
+          </div>
+
+          <div class="confirm-actions">
+            <button
+              class="secondary-btn"
+              id="cancelRestartBtn"
+            >
+              继续游戏
+            </button>
+
+            <button
+              class="primary-btn"
+              id="confirmRestartBtn"
+            >
+              确认重开
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pokedex">
+      <div class="pokedex-title">
+        <span>进化路线（Lv1 → Lv11）</span>
+        <span>相同碰撞即可升级</span>
+      </div>
+
+      <div class="pokedex-list" id="pokedexList"></div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // ============================================
+    // 1. 水果配置
+    // ============================================
+
+    const LEVELS = [
+      {
+        level: 1,
+        name: "荔枝核",
+        radius: 18,
+        score: 2,
+        color: "#7f4f3e",
+        url: "https://i.postimg.cc/Hk4Ggw3S/screenshot-20261121-200347-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 2,
+        name: "荔枝芽",
+        radius: 25,
+        score: 4,
+        color: "#a7c957",
+        url: "https://i.postimg.cc/9Qt3hd1N/screenshot-20261121-200439-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 3,
+        name: "荔枝苗",
+        radius: 33,
+        score: 8,
+        color: "#6a994e",
+        url: "https://i.postimg.cc/XYcMbfxH/screenshot-20261121-200500-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 4,
+        name: "荔枝叶",
+        radius: 39,
+        score: 16,
+        color: "#386641",
+        url: "https://i.postimg.cc/P5zGjWKS/screenshot-20261121-200723-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 5,
+        name: "荔枝小树",
+        radius: 46,
+        score: 32,
+        color: "#52796f",
+        url: "https://i.postimg.cc/Nj7hc6bz/screenshot-20261121-200631-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 6,
+        name: "荔枝大树",
+        radius: 54,
+        score: 64,
+        color: "#2f5d50",
+        url: "https://i.postimg.cc/52qcVBpT/screenshot-20261121-200704-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 7,
+        name: "荔枝花",
+        radius: 63,
+        score: 128,
+        color: "#f2cc8f",
+        url: "https://i.postimg.cc/Hk4GgwBC/screenshot-20261121-200741-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 8,
+        name: "荔枝壳",
+        radius: 72,
+        score: 256,
+        color: "#c85a53",
+        url: "https://i.postimg.cc/VkBy8qDQ/screenshot-20261121-200800-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 9,
+        name: "半个荔枝",
+        radius: 81,
+        score: 512,
+        color: "#f4978e",
+        url: "https://i.postimg.cc/CxHygGmS/screenshot-20261121-200838-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 10,
+        name: "青荔枝",
+        radius: 90,
+        score: 1024,
+        color: "#90be6d",
+        url: "https://i.postimg.cc/htbFBLpP/screenshot-20261121-201003-com-microsoft-emmx.jpg"
+      },
+      {
+        level: 11,
+        name: "大荔枝",
+        radius: 99,
+        score: 2048,
+        color: "#e63946",
+        url: "https://i.postimg.cc/vZLRsr38/screenshot-20261121-200911-com-microsoft-emmx.jpg"
+      }
+    ];
+
+    // ============================================
+    // 2. 游戏参数
+    // ============================================
+
+    const LOGICAL_WIDTH = 400;
+    const LOGICAL_HEIGHT = 600;
+
+    const SPAWN_Y = 54;
+    const DANGER_Y = 108;
+
+    const GRAVITY = 1280;
+
+    const PHYSICS_HZ = 120;
+    const FIXED_DT = 1 / PHYSICS_HZ;
+
+    const SOLVER_ITERATIONS = 8;
+    const MAX_PHYSICS_STEPS = 12;
+
+    const RESTITUTION = 0.15;
+    const CONTACT_FRICTION = 0.028;
+
+    const AIR_DAMPING = 0.36;
+    const GROUND_DAMPING = 7.2;
+    const ANGULAR_DAMPING = 4.5;
+
+    const ROLL_FACTOR = 0.55;
+    const MAX_ANGULAR_SPEED = 12;
+
+    const POSITION_SLOP = 0.025;
+    const POSITION_CORRECTION = 0.83;
+    const MAX_POSITION_CORRECTION = 3.5;
+
+    const BOUNCE_THRESHOLD = 55;
+
+    const SLEEP_TIME = 0.55;
+    const SLEEP_HORIZONTAL_SPEED = 3.2;
+    const SLEEP_VERTICAL_SPEED = 16;
+    const SLEEP_MOVE_THRESHOLD = 0.065;
+    const SLEEP_ANGULAR_SPEED = 0.10;
+
+    const MERGE_GROW_DURATION = 0.18;
+
+    const DROP_COOLDOWN = 0.46;
+
+    // ============================================
+    // 新版危险判定参数
+    // ============================================
+
+    // 连续压线2秒结束
+    const DANGER_DURATION = 2;
+
+    // 提前显示警戒线的距离
+    const DANGER_WARNING_DISTANCE = 45;
+
+    // 未发生碰撞的水果保护时间上限
+    const SPAWN_PROTECTION_TIME = 0.65;
+
+    // 使用整数物理步计时，避免浮点累计误差
+    const DANGER_LIMIT_TICKS = Math.round(
+      DANGER_DURATION * PHYSICS_HZ
+    );
+
+    const SPAWN_PROTECTION_TICKS = Math.round(
+      SPAWN_PROTECTION_TIME * PHYSICS_HZ
+    );
+
+    // 接触警戒线也视为危险
+    const LINE_EPSILON = 0.0001;
+
+    const STORAGE_KEY = "big_lychee_best";
+
+    const TAU = Math.PI * 2;
+
+    // ============================================
+    // 3. DOM元素
+    // ============================================
+
+    const canvas =
+      document.getElementById("gameCanvas");
+
+    const context =
+      canvas.getContext("2d");
+
+    const scoreElement =
+      document.getElementById("scoreVal");
+
+    const bestElement =
+      document.getElementById("bestVal");
+
+    const nextImageElement =
+      document.getElementById("nextImg");
+
+    const soundButton =
+      document.getElementById("soundBtn");
+
+    const restartButton =
+      document.getElementById("restartBtn");
+
+    const playAgainButton =
+      document.getElementById("playAgainBtn");
+
+    const toastElement =
+      document.getElementById("toast");
+
+    const modalElement =
+      document.getElementById("gameOverModal");
+
+    const restartModal =
+      document.getElementById("restartModal");
+
+    const cancelRestartButton =
+      document.getElementById("cancelRestartBtn");
+
+    const confirmRestartButton =
+      document.getElementById("confirmRestartBtn");
+
+    const finalScoreElement =
+      document.getElementById("finalScore");
+
+    const finalMetaElement =
+      document.getElementById("finalMeta");
+
+    const pokedexList =
+      document.getElementById("pokedexList");
+
+    // ============================================
+    // 4. 游戏状态
+    // ============================================
+
+    let balls = [];
+    let particles = [];
+    let floatingTexts = [];
+
+    let score = 0;
+    let bigLycheeCount = 0;
+
+    let currentType = 0;
+    let nextType = 0;
+
+    let pointerX = LOGICAL_WIDTH / 2;
+
+    let maxUnlockedSpawn = 1;
+    let idCounter = 1;
+
+    let isGameOver = false;
+    let isPaused = false;
+
+    let activePointerId = null;
+
+    let dropCooldown = 0;
+    let queuedDropX = null;
+
+    let dangerTimer = 0;
+    let showWarningLine = false;
+
+    let soundEnabled = true;
+    let audioContext = null;
+    let audioUnavailable = false;
+
+    let toastTimer = null;
+
+    let worldSleeping = false;
+    let worldSleepTimer = 0;
+
+    let animationFrameId = null;
+    let lastFrameTime = 0;
+    let physicsAccumulator = 0;
+
+    // ============================================
+    // 5. 通用函数
+    // ============================================
+
+    function clamp(value, min, max) {
+      return Math.max(
+        min,
+        Math.min(max, value)
+      );
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        2.5
+      );
+
+      canvas.width = Math.round(
+        LOGICAL_WIDTH * dpr
+      );
+
+      canvas.height = Math.round(
+        LOGICAL_HEIGHT * dpr
+      );
+
+      context.setTransform(
+        canvas.width / LOGICAL_WIDTH,
+        0,
+        0,
+        canvas.height / LOGICAL_HEIGHT,
+        0,
+        0
+      );
+
+      context.imageSmoothingEnabled = true;
+
+      if ("imageSmoothingQuality" in context) {
+        context.imageSmoothingQuality = "high";
+      }
+    }
+
+    // ============================================
+    // 6. 最高分保存
+    // ============================================
+
+    function readBestScore() {
+      try {
+        const rawValue =
+          localStorage.getItem(STORAGE_KEY);
+
+        const value = Number(rawValue);
+
+        if (
+          !Number.isSafeInteger(value) ||
+          value < 0
+        ) {
+          return 0;
+        }
+
+        return value;
+      } catch (error) {
+        return 0;
+      }
+    }
+
+    function saveBestScore(value) {
+      if (
+        !Number.isSafeInteger(value) ||
+        value < 0
+      ) {
+        return;
+      }
+
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          String(value)
+        );
+      } catch (error) {
+        // 存储失败不影响游戏
+      }
+    }
+
+    let bestScore = readBestScore();
+
+    bestElement.textContent = bestScore;
+
+    function addScore(points) {
+      if (
+        !Number.isFinite(points) ||
+        points <= 0
+      ) {
+        return;
+      }
+
+      score += points;
+
+      scoreElement.textContent = score;
+
+      if (score > bestScore) {
+        bestScore = score;
+
+        bestElement.textContent = bestScore;
+
+        saveBestScore(bestScore);
+      }
+    }
+
+    // ============================================
+    // 7. 图片和图鉴
+    // ============================================
+
+    const loadedImages = LEVELS.map(item => {
+      const image = new Image();
+
+      image.decoding = "async";
+      image.src = item.url;
+
+      return image;
+    });
+
+    LEVELS.forEach(item => {
+      const element =
+        document.createElement("div");
+
+      element.className = "poke-item";
+
+      const thumb =
+        document.createElement("div");
+
+      thumb.className = "poke-thumb";
+      thumb.style.backgroundColor = item.color;
+
+      const image =
+        document.createElement("img");
+
+      image.alt = item.name;
+
+      image.addEventListener("error", () => {
+        image.style.display = "none";
+      });
+
+      image.src = item.url;
+
+      const name =
+        document.createElement("span");
+
+      name.className = "poke-name";
+      name.textContent = item.name;
+
+      thumb.appendChild(image);
+
+      element.appendChild(thumb);
+      element.appendChild(name);
+
+      pokedexList.appendChild(element);
+    });
+
+    nextImageElement.addEventListener(
+      "load",
+      () => {
+        nextImageElement.style.display = "block";
+      }
+    );
+
+    nextImageElement.addEventListener(
+      "error",
+      () => {
+        nextImageElement.style.display = "none";
+      }
+    );
+
+    function updateNextPreview() {
+      const config = LEVELS[nextType];
+
+      nextImageElement.parentElement
+        .style.backgroundColor = config.color;
+
+      nextImageElement.alt = config.name;
+      nextImageElement.title = config.name;
+
+      nextImageElement.style.display = "block";
+      nextImageElement.src = config.url;
+    }
+
+    // ============================================
+    // 8. 音效系统
+    // ============================================
+
+    function ensureAudio() {
+      if (!soundEnabled || audioUnavailable) {
+        return false;
+      }
+
+      try {
+        if (
+          !audioContext ||
+          audioContext.state === "closed"
+        ) {
+          const AudioContextClass =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+          if (!AudioContextClass) {
+            audioUnavailable = true;
+            return false;
+          }
+
+          audioContext = new AudioContextClass();
+        }
+
+        if (audioContext.state === "suspended") {
+          const result = audioContext.resume();
+
+          if (result && result.catch) {
+            result.catch(() => {});
+          }
+        }
+
+        return true;
+      } catch (error) {
+        audioContext = null;
+        return false;
+      }
+    }
+
+    function createTone(
+      frequency,
+      endFrequency,
+      duration,
+      volume,
+      waveform,
+      delay = 0
+    ) {
+      if (!audioContext) return;
+
+      const now =
+        audioContext.currentTime + delay;
+
+      const oscillator =
+        audioContext.createOscillator();
+
+      const gain =
+        audioContext.createGain();
+
+      oscillator.type = waveform;
+
+      oscillator.connect(gain);
+
+      gain.connect(audioContext.destination);
+
+      oscillator.frequency.setValueAtTime(
+        frequency,
+        now
+      );
+
+      if (frequency !== endFrequency) {
+        oscillator.frequency
+          .exponentialRampToValueAtTime(
+            endFrequency,
+            now + duration * 0.9
+          );
+      }
+
+      gain.gain.setValueAtTime(
+        volume,
+        now
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        now + duration
+      );
+
+      oscillator.onended = () => {
+        try {
+          oscillator.disconnect();
+          gain.disconnect();
+        } catch (error) {}
+      };
+
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    }
+
+    function playSound(type, level = 0) {
+      if (!soundEnabled) return;
+
+      if (!ensureAudio()) return;
+
+      try {
+        if (type === "drop") {
+          createTone(
+            280,
+            140,
+            0.08,
+            0.14,
+            "sine"
+          );
+
+          return;
+        }
+
+        if (type === "merge") {
+          const baseFrequency =
+            320 + level * 48;
+
+          createTone(
+            baseFrequency,
+            baseFrequency * 1.55,
+            0.16,
+            0.22,
+            "triangle"
+          );
+
+          return;
+        }
+
+        if (type === "fanfare") {
+          const frequencies = [
+            523.25,
+            659.25,
+            783.99,
+            1046.5
+          ];
+
+          frequencies.forEach(
+            (frequency, index) => {
+              createTone(
+                frequency,
+                frequency,
+                0.3,
+                0.2,
+                "triangle",
+                index * 0.09
+              );
+            }
+          );
+        }
+      } catch (error) {
+        // 音效异常不可中断游戏
+      }
+    }
+
+    soundButton.addEventListener(
+      "click",
+      () => {
+        soundEnabled = !soundEnabled;
+
+        soundButton.textContent =
+          soundEnabled ? "🔊" : "🔇";
+
+        if (soundEnabled) {
+          ensureAudio();
+        }
+      }
+    );
+
+    // ============================================
+    // 9. 随机水果
+    // ============================================
+
+    function pickSpawnType() {
+      const maxType = Math.min(
+        4,
+        maxUnlockedSpawn
+      );
+
+      const weights = [
+        38,
+        30,
+        18,
+        10,
+        4
+      ].slice(0, maxType + 1);
+
+      const totalWeight = weights.reduce(
+        (sum, value) => sum + value,
+        0
+      );
+
+      let randomValue =
+        Math.random() * totalWeight;
+
+      for (
+        let index = 0;
+        index < weights.length;
+        index++
+      ) {
+        if (randomValue < weights[index]) {
+          return index;
+        }
+
+        randomValue -= weights[index];
+      }
+
+      return 0;
+    }
+
+    // ============================================
+    // 10. 顶部提示
+    // ============================================
+
+    function clearToast() {
+      if (toastTimer !== null) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+
+      toastElement.classList.remove("show");
+      toastElement.textContent = "";
+    }
+
+    function showToast(message) {
+      clearToast();
+
+      toastElement.textContent = message;
+
+      toastElement.classList.add("show");
+
+      toastTimer = setTimeout(() => {
+        toastElement.classList.remove("show");
+        toastTimer = null;
+      }, 2600);
+    }
+
+    // ============================================
+    // 11. 水果生成
+    // ============================================
+
+    function createBall(
+      x,
+      y,
+      typeIndex,
+      isMerged = false
+    ) {
+      const config = LEVELS[typeIndex];
+
+      if (
+        typeIndex > maxUnlockedSpawn &&
+        typeIndex <= 4
+      ) {
+        maxUnlockedSpawn = typeIndex;
+      }
+
+      const initialRadius = isMerged
+        ? Math.max(
+            config.radius * 0.72,
+            LEVELS[typeIndex - 1].radius * 0.9
+          )
+        : config.radius;
+
+      return {
+        id: idCounter++,
+
+        type: typeIndex,
+
+        x,
+        y,
+
+        previousX: x,
+        previousY: y,
+
+        vx: 0,
+        vy: 0,
+
+        angle: 0,
+        angularVelocity: 0,
+
+        radius: initialRadius,
+        initialRadius,
+
+        targetRadius: config.radius,
+
+        mass: config.radius * config.radius,
+
+        growing: isMerged,
+        growTime: 0,
+
+        merged: false,
+
+        // 合成产生的水果直接具备危险判定资格
+        hasCollided: isMerged,
+
+        grounded: false,
+
+        // 生存物理步数
+        ageTicks: 0,
+
+        // 独立危险计时
+        dangerTicks: 0,
+
+        moveDistance: 0
+      };
+    }
+
+    function clampAimX(x, typeIndex) {
+      const radius =
+        LEVELS[typeIndex].radius;
+
+      return clamp(
+        x,
+        radius + 4,
+        LOGICAL_WIDTH - radius - 4
+      );
+    }
+
+    function updateBallGrowth(ball, dt) {
+      if (!ball.growing) return;
+
+      ball.growTime += dt;
+
+      const progress = Math.min(
+        1,
+        ball.growTime / MERGE_GROW_DURATION
+      );
+
+      const smooth =
+        progress * progress *
+        (3 - 2 * progress);
+
+      ball.radius =
+        ball.initialRadius +
+        (ball.targetRadius - ball.initialRadius) *
+        smooth;
+
+      if (progress >= 1) {
+        ball.radius = ball.targetRadius;
+        ball.growing = false;
+      }
+    }
+
+    // ============================================
+    // 12. 合成粒子与文字
+    // ============================================
+
+    function spawnBurst(
+      x,
+      y,
+      color,
+      count = 14,
+      isBig = false
+    ) {
+      const colors = [
+        "#ff4d6d",
+        "#ffd166",
+        "#06d6a0",
+        "#ff9f1c"
+      ];
+
+      for (
+        let index = 0;
+        index < count;
+        index++
+      ) {
+        const angle =
+          TAU * index / count +
+          (Math.random() - 0.5) * 0.4;
+
+        const speed =
+          (isBig ? 160 : 90) +
+          Math.random() * (isBig ? 220 : 120);
+
+        particles.push({
+          x,
+          y,
+
+          vx: Math.cos(angle) * speed,
+
+          vy:
+            Math.sin(angle) * speed -
+            (isBig ? 80 : 20),
+
+          radius:
+            (isBig ? 5 : 3.5) +
+            Math.random() * 4,
+
+          color: isBig
+            ? colors[index % 4]
+            : color,
+
+          alpha: 1
+        });
+      }
+    }
+
+    function spawnFloatingText(
+      x,
+      y,
+      text = "zan！"
+    ) {
+      floatingTexts.push({
+        x,
+        y,
+        text,
+
+        vy: -42,
+
+        life: 0,
+        duration: 0.85,
+
+        scale: 0.75,
+        alpha: 1,
+
+        rotation:
+          (Math.random() - 0.5) * 0.12
+      });
+    }
+
+    function updateEffects(dt) {
+      for (
+        let index = particles.length - 1;
+        index >= 0;
+        index--
+      ) {
+        const particle = particles[index];
+
+        particle.vy += 480 * dt;
+
+        particle.x += particle.vx * dt;
+        particle.y += particle.vy * dt;
+
+        particle.alpha -= dt * 1.6;
+
+        if (particle.alpha <= 0) {
+          particles.splice(index, 1);
+        }
+      }
+
+      for (
+        let index = floatingTexts.length - 1;
+        index >= 0;
+        index--
+      ) {
+        const text = floatingTexts[index];
+
+        text.life += dt;
+
+        text.y += text.vy * dt;
+        text.vy += 14 * dt;
+
+        const progress =
+          text.life / text.duration;
+
+        text.alpha = Math.max(
+          0,
+          1 - progress
+        );
+
+        text.scale =
+          0.75 +
+          Math.min(
+            0.35,
+            text.life * 1.8
+          );
+
+        if (text.life >= text.duration) {
+          floatingTexts.splice(index, 1);
+        }
+      }
+    }
+
+    // ============================================
+    // 13. 投放控制
+    // ============================================
+
+    function getStageX(clientX) {
+      const rect =
+        canvas.getBoundingClientRect();
+
+      if (rect.width <= 0) {
+        return LOGICAL_WIDTH / 2;
+      }
+
+      return (
+        (clientX - rect.left) /
+        rect.width *
+        LOGICAL_WIDTH
+      );
+    }
+
+    function canControlGame() {
+      return (
+        !isGameOver &&
+        !isPaused &&
+        !document.hidden
+      );
+    }
+
+    function wakeWorld() {
+      worldSleeping = false;
+      worldSleepTimer = 0;
+    }
+
+    function dropBall(x = pointerX) {
+      if (!canControlGame()) return;
+      if (dropCooldown > 0) return;
+
+      const dropX = clampAimX(
+        x,
+        currentType
+      );
+
+      wakeWorld();
+
+      balls.push(
+        createBall(
+          dropX,
+          SPAWN_Y,
+          currentType,
+          false
+        )
+      );
+
+      playSound("drop");
+
+      dropCooldown = DROP_COOLDOWN;
+
+      currentType = nextType;
+      nextType = pickSpawnType();
+
+      pointerX = clampAimX(
+        pointerX,
+        currentType
+      );
+
+      updateNextPreview();
+    }
+
+    function requestDrop(x) {
+      if (!canControlGame()) return;
+
+      if (dropCooldown <= 0) {
+        dropBall(x);
+        return;
+      }
+
+      // 只缓存一次操作
+      if (queuedDropX === null) {
+        queuedDropX = clampAimX(
+          x,
+          currentType
+        );
+      }
+    }
+
+    function updateDropCooldown(dt) {
+      if (dropCooldown > 0) {
+        dropCooldown = Math.max(
+          0,
+          dropCooldown - dt
+        );
+      }
+
+      if (
+        dropCooldown <= 0 &&
+        queuedDropX !== null &&
+        canControlGame()
+      ) {
+        const bufferedX = queuedDropX;
+
+        queuedDropX = null;
+
+        dropBall(bufferedX);
+      }
+    }
+
+    function clearActivePointer() {
+      const pointerId = activePointerId;
+
+      activePointerId = null;
+
+      if (pointerId === null) return;
+
+      try {
+        if (
+          canvas.hasPointerCapture &&
+          canvas.hasPointerCapture(pointerId)
+        ) {
+          canvas.releasePointerCapture(pointerId);
+        }
+      } catch (error) {}
+    }
+
+    canvas.addEventListener(
+      "pointerdown",
+      event => {
+        if (!canControlGame()) return;
+
+        if (activePointerId !== null) return;
+
+        if (
+          event.pointerType === "mouse" &&
+          event.button !== 0
+        ) {
+          return;
+        }
+
+        if (event.isPrimary === false) {
+          return;
+        }
+
+        event.preventDefault();
+
+        activePointerId = event.pointerId;
+
+        pointerX = clampAimX(
+          getStageX(event.clientX),
+          currentType
+        );
+
+        if (soundEnabled) {
+          ensureAudio();
+        }
+
+        try {
+          if (canvas.setPointerCapture) {
+            canvas.setPointerCapture(
+              event.pointerId
+            );
+          }
+        } catch (error) {}
+      }
+    );
+
+    window.addEventListener(
+      "pointermove",
+      event => {
+        if (!canControlGame()) return;
+
+        if (activePointerId !== null) {
+          if (
+            event.pointerId !== activePointerId
+          ) {
+            return;
+          }
+
+          pointerX = clampAimX(
+            getStageX(event.clientX),
+            currentType
+          );
+
+          return;
+        }
+
+        if (event.pointerType === "mouse") {
+          const rect =
+            canvas.getBoundingClientRect();
+
+          if (
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom
+          ) {
+            pointerX = clampAimX(
+              getStageX(event.clientX),
+              currentType
+            );
+          }
+        }
+      }
+    );
+
+    window.addEventListener(
+      "pointerup",
+      event => {
+        if (
+          event.pointerId !== activePointerId
+        ) {
+          return;
+        }
+
+        const releaseX = clampAimX(
+          getStageX(event.clientX),
+          currentType
+        );
+
+        pointerX = releaseX;
+
+        clearActivePointer();
+
+        if (!canControlGame()) return;
+
+        requestDrop(releaseX);
+      }
+    );
+
+    window.addEventListener(
+      "pointercancel",
+      event => {
+        if (
+          event.pointerId === activePointerId
+        ) {
+          clearActivePointer();
+        }
+      }
+    );
+
+    canvas.addEventListener(
+      "lostpointercapture",
+      event => {
+        if (
+          event.pointerId === activePointerId
+        ) {
+          activePointerId = null;
+        }
+      }
+    );
+
+    window.addEventListener(
+      "blur",
+      () => {
+        clearActivePointer();
+        queuedDropX = null;
+      }
+    );
+
+    canvas.addEventListener(
+      "contextmenu",
+      event => {
+        event.preventDefault();
+      }
+    );
+
+    // ============================================
+    // 14. 容器边界
+    // ============================================
+
+    function clampAngularVelocity(ball) {
+      ball.angularVelocity = clamp(
+        ball.angularVelocity,
+        -MAX_ANGULAR_SPEED,
+        MAX_ANGULAR_SPEED
+      );
+    }
+
+    function solveBoundary(ball) {
+      const radius = ball.radius;
+
+      if (ball.x < radius) {
+        ball.x = radius;
+
+        if (ball.vx < 0) {
+          ball.vx =
+            Math.abs(ball.vx) > BOUNCE_THRESHOLD
+              ? -ball.vx * RESTITUTION
+              : 0;
+
+          ball.angularVelocity *= 0.65;
+        }
+      }
+
+      if (
+        ball.x >
+        LOGICAL_WIDTH - radius
+      ) {
+        ball.x = LOGICAL_WIDTH - radius;
+
+        if (ball.vx > 0) {
+          ball.vx =
+            Math.abs(ball.vx) > BOUNCE_THRESHOLD
+              ? -ball.vx * RESTITUTION
+              : 0;
+
+          ball.angularVelocity *= 0.65;
+        }
+      }
+
+      if (
+        ball.y + radius >=
+        LOGICAL_HEIGHT - 0.001
+      ) {
+        ball.y = LOGICAL_HEIGHT - radius;
+
+        ball.hasCollided = true;
+        ball.grounded = true;
+
+        if (ball.vy > 0) {
+          ball.vy =
+            ball.vy > BOUNCE_THRESHOLD
+              ? -ball.vy * RESTITUTION
+              : 0;
+        }
+      }
+    }
+
+    // ============================================
+    // 15. 水果之间的碰撞
+    // ============================================
+
+    function solveBallCollision(ballA, ballB) {
+      const dx = ballB.x - ballA.x;
+      const dy = ballB.y - ballA.y;
+
+      const minDistance =
+        ballA.radius + ballB.radius;
+
+      if (
+        Math.abs(dx) > minDistance ||
+        Math.abs(dy) > minDistance
+      ) {
+        return false;
+      }
+
+      const distanceSquared =
+        dx * dx + dy * dy;
+
+      if (
+        distanceSquared >
+        minDistance * minDistance
+      ) {
+        return false;
+      }
+
+      ballA.hasCollided = true;
+      ballB.hasCollided = true;
+
+      if (ballA.type === ballB.type) {
+        ballA.merged = true;
+        ballB.merged = true;
+
+        return true;
+      }
+
+      let distance =
+        Math.sqrt(distanceSquared);
+
+      let normalX;
+      let normalY;
+
+      if (distance < 0.0001) {
+        const angle =
+          (
+            ballA.id * 2.39996 +
+            ballB.id * 0.61803
+          ) % TAU;
+
+        normalX = Math.cos(angle);
+        normalY = Math.sin(angle);
+
+        distance = 0;
+      } else {
+        normalX = dx / distance;
+        normalY = dy / distance;
+      }
+
+      const overlap =
+        minDistance - distance;
+
+      const invMassA = 1 / ballA.mass;
+      const invMassB = 1 / ballB.mass;
+
+      const invMassTotal =
+        invMassA + invMassB;
+
+      if (overlap > POSITION_SLOP) {
+        const correction = Math.min(
+          MAX_POSITION_CORRECTION,
+          (overlap - POSITION_SLOP) *
+          POSITION_CORRECTION
+        );
+
+        const ratioA =
+          invMassA / invMassTotal;
+
+        const ratioB =
+          invMassB / invMassTotal;
+
+        ballA.x -=
+          normalX * correction * ratioA;
+
+        ballA.y -=
+          normalY * correction * ratioA;
+
+        ballB.x +=
+          normalX * correction * ratioB;
+
+        ballB.y +=
+          normalY * correction * ratioB;
+      }
+
+      const relativeVx =
+        ballB.vx - ballA.vx;
+
+      const relativeVy =
+        ballB.vy - ballA.vy;
+
+      const velocityAlongNormal =
+        relativeVx * normalX +
+        relativeVy * normalY;
+
+      if (velocityAlongNormal >= 0) {
+        return false;
+      }
+
+      const restitution =
+        -velocityAlongNormal > BOUNCE_THRESHOLD
+          ? RESTITUTION
+          : 0;
+
+      const impulse =
+        -(1 + restitution) *
+        velocityAlongNormal /
+        invMassTotal;
+
+      const impulseX = impulse * normalX;
+      const impulseY = impulse * normalY;
+
+      ballA.vx -= impulseX * invMassA;
+      ballA.vy -= impulseY * invMassA;
+
+      ballB.vx += impulseX * invMassB;
+      ballB.vy += impulseY * invMassB;
+
+      // 限制摩擦力度，防止过度黏连
+      const tangentX = -normalY;
+      const tangentY = normalX;
+
+      const tangentVelocity =
+        relativeVx * tangentX +
+        relativeVy * tangentY;
+
+      const maxFriction =
+        impulse * CONTACT_FRICTION;
+
+      const frictionImpulse = clamp(
+        -tangentVelocity / invMassTotal,
+        -maxFriction,
+        maxFriction
+      );
+
+      ballA.vx -=
+        frictionImpulse *
+        tangentX *
+        invMassA;
+
+      ballA.vy -=
+        frictionImpulse *
+        tangentY *
+        invMassA;
+
+      ballB.vx +=
+        frictionImpulse *
+        tangentX *
+        invMassB;
+
+      ballB.vy +=
+        frictionImpulse *
+        tangentY *
+        invMassB;
+
+      return false;
+    }
+
+    // ============================================
+    // 16. 合成位置优化
+    // ============================================
+
+    function findMergePosition(
+      middleX,
+      middleY,
+      radius,
+      ballA,
+      ballB
+    ) {
+      const candidates = [];
+
+      const parentDx =
+        ballB.x - ballA.x;
+
+      const parentDy =
+        ballB.y - ballA.y;
+
+      const parentLength = Math.max(
+        0.001,
+        Math.hypot(parentDx, parentDy)
+      );
+
+      const directionX =
+        parentDx / parentLength;
+
+      const directionY =
+        parentDy / parentLength;
+
+      const offset = Math.min(
+        radius * 0.28,
+        22
+      );
+
+      candidates.push({
+        x: middleX,
+        y: middleY
+      });
+
+      for (const factor of [0.5, 1]) {
+        const distance = offset * factor;
+
+        candidates.push({
+          x: middleX + directionX * distance,
+          y: middleY + directionY * distance
+        });
+
+        candidates.push({
+          x: middleX - directionX * distance,
+          y: middleY - directionY * distance
+        });
+
+        candidates.push({
+          x: middleX - directionY * distance,
+          y: middleY + directionX * distance
+        });
+
+        candidates.push({
+          x: middleX + directionY * distance,
+          y: middleY - directionX * distance
+        });
+      }
+
+      let bestPosition = {
+        x: clamp(
+          middleX,
+          radius,
+          LOGICAL_WIDTH - radius
+        ),
+
+        y: Math.min(
+          LOGICAL_HEIGHT - radius,
+          middleY
+        )
+      };
+
+      let bestPenalty = Infinity;
+
+      for (const candidate of candidates) {
+        const x = clamp(
+          candidate.x,
+          radius,
+          LOGICAL_WIDTH - radius
+        );
+
+        const y = Math.min(
+          LOGICAL_HEIGHT - radius,
+          candidate.y
+        );
+
+        const moveX = x - middleX;
+        const moveY = y - middleY;
+
+        let penalty =
+          (moveX * moveX + moveY * moveY) *
+          0.32;
+
+        if (y < middleY) {
+          penalty +=
+            (middleY - y) * 1.5;
+        }
+
+        for (const other of balls) {
+          if (other.merged) continue;
+
+          const dx = other.x - x;
+          const dy = other.y - y;
+
+          const minDistance =
+            radius + other.radius;
+
+          if (
+            Math.abs(dx) >= minDistance ||
+            Math.abs(dy) >= minDistance
+          ) {
+            continue;
+          }
+
+          const distance =
+            Math.sqrt(dx * dx + dy * dy);
+
+          const overlap =
+            minDistance - distance;
+
+          if (overlap > 0) {
+            penalty += overlap * overlap;
+          }
+        }
+
+        if (penalty < bestPenalty) {
+          bestPenalty = penalty;
+          bestPosition = { x, y };
+        }
+      }
+
+      return bestPosition;
+    }
+
+    // ============================================
+    // 17. 合成处理
+    // ============================================
+
+    function processMerges(mergePairs) {
+      if (mergePairs.length === 0) {
+        return;
+      }
+
+      wakeWorld();
+
+      balls = balls.filter(
+        ball => !ball.merged
+      );
+
+      for (const [ballA, ballB] of mergePairs) {
+        const middleX =
+          (ballA.x + ballB.x) * 0.5;
+
+        const middleY =
+          (ballA.y + ballB.y) * 0.5;
+
+        const nextLevel = ballA.type + 1;
+
+        if (nextLevel < LEVELS.length) {
+          const config = LEVELS[nextLevel];
+
+          const position = findMergePosition(
+            middleX,
+            middleY,
+            config.radius,
+            ballA,
+            ballB
+          );
+
+          const newBall = createBall(
+            position.x,
+            position.y,
+            nextLevel,
+            true
+          );
+
+          newBall.vx = clamp(
+            (ballA.vx + ballB.vx) * 0.15,
+            -65,
+            65
+          );
+
+          newBall.vy = clamp(
+            (ballA.vy + ballB.vy) * 0.10,
+            -24,
+            85
+          );
+
+          balls.push(newBall);
+
+          addScore(config.score);
+
+          spawnFloatingText(
+            position.x,
+            position.y,
+            "zan！"
+          );
+
+          const isUltimate =
+            nextLevel === LEVELS.length - 1;
+
+          spawnBurst(
+            position.x,
+            position.y,
+            config.color,
+            16,
+            isUltimate
+          );
+
+          if (isUltimate) {
+            bigLycheeCount++;
+
+            playSound("fanfare");
+
+            showToast(
+              "🎉 太强啦！成功合成终极【大荔枝】！"
+            );
+          } else {
+            playSound(
+              "merge",
+              nextLevel
+            );
+          }
+        } else {
+          addScore(4096);
+
+          spawnFloatingText(
+            middleX,
+            middleY,
+            "zan！"
+          );
+
+          spawnBurst(
+            middleX,
+            middleY,
+            "#e63946",
+            36,
+            true
+          );
+
+          playSound("fanfare");
+
+          showToast(
+            "💥 双荔临门！大荔枝清场暴击 +4096 分！"
+          );
+        }
+      }
+    }
+
+    // ============================================
+    // 18. 支撑关系
+    // 仅用于物理休眠，不再参与失败判定
+    // ============================================
+
+    function updateSupportStates() {
+      const count = balls.length;
+
+      for (const ball of balls) {
+        ball.grounded =
+          ball.y + ball.radius >=
+          LOGICAL_HEIGHT - 0.35;
+      }
+
+      const sortedBalls = balls
+        .slice()
+        .sort((a, b) => b.y - a.y);
+
+      for (let i = 0; i < count; i++) {
+        const ball = sortedBalls[i];
+
+        if (ball.grounded) continue;
+
+        for (let j = 0; j < i; j++) {
+          const lower = sortedBalls[j];
+
+          if (!lower.grounded) continue;
+
+          const dx = lower.x - ball.x;
+          const dy = lower.y - ball.y;
+
+          const totalRadius =
+            ball.radius + lower.radius;
+
+          if (dy < totalRadius * 0.16) {
+            continue;
+          }
+
+          if (
+            Math.abs(dx) >
+            totalRadius + 0.6
+          ) {
+            continue;
+          }
+
+          const distanceSquared =
+            dx * dx + dy * dy;
+
+          const supportRange =
+            totalRadius + 0.6;
+
+          if (
+            distanceSquared <=
+            supportRange * supportRange
+          ) {
+            ball.grounded = true;
+            break;
+          }
+        }
+      }
+    }
+
+    function updateWorldSleep(dt) {
+      if (balls.length === 0) {
+        worldSleeping = true;
+        worldSleepTimer = 0;
+        return;
+      }
+
+      let allStable = true;
+
+      for (const ball of balls) {
+        const dx =
+          ball.x - ball.previousX;
+
+        const dy =
+          ball.y - ball.previousY;
+
+        ball.moveDistance =
+          Math.hypot(dx, dy);
+
+        if (
+          !ball.grounded ||
+          ball.growing ||
+          !ball.hasCollided ||
+          Math.abs(ball.vx) >
+            SLEEP_HORIZONTAL_SPEED ||
+          Math.abs(ball.vy) >
+            SLEEP_VERTICAL_SPEED ||
+          Math.abs(ball.angularVelocity) >
+            SLEEP_ANGULAR_SPEED ||
+          ball.moveDistance >
+            SLEEP_MOVE_THRESHOLD
+        ) {
+          allStable = false;
+        }
+      }
+
+      if (!allStable) {
+        worldSleepTimer = 0;
+        return;
+      }
+
+      worldSleepTimer += dt;
+
+      if (worldSleepTimer < SLEEP_TIME) {
+        return;
+      }
+
+      worldSleeping = true;
+
+      for (const ball of balls) {
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.angularVelocity = 0;
+        ball.moveDistance = 0;
+      }
+    }
+
+    // ============================================
+    // 19. 物理模拟
+    // ============================================
+
+    function simulateWorld(dt) {
+      // 只暂停物理运动
+      // 危险检查在外部独立执行
+      if (worldSleeping) return;
+
+      const mergePairs = [];
+
+      for (const ball of balls) {
+        if (ball.merged) continue;
+
+        ball.previousX = ball.x;
+        ball.previousY = ball.y;
+
+        ball.grounded = false;
+
+        updateBallGrowth(ball, dt);
+
+        ball.vx *= Math.exp(
+          -AIR_DAMPING * dt
+        );
+
+        ball.angularVelocity *= Math.exp(
+          -ANGULAR_DAMPING * dt
+        );
+
+        ball.vy += GRAVITY * dt;
+
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+
+        ball.angle +=
+          ball.angularVelocity * dt;
+
+        if (
+          ball.angle > TAU ||
+          ball.angle < -TAU
+        ) {
+          ball.angle %= TAU;
+        }
+
+        solveBoundary(ball);
+      }
+
+      for (
+        let iteration = 0;
+        iteration < SOLVER_ITERATIONS;
+        iteration++
+      ) {
+        for (
+          let firstIndex = 0;
+          firstIndex < balls.length;
+          firstIndex++
+        ) {
+          const ballA = balls[firstIndex];
+
+          if (ballA.merged) continue;
+
+          for (
+            let secondIndex = firstIndex + 1;
+            secondIndex < balls.length;
+            secondIndex++
+          ) {
+            const ballB = balls[secondIndex];
+
+            if (ballB.merged) continue;
+
+            const didMerge =
+              solveBallCollision(
+                ballA,
+                ballB
+              );
+
+            if (didMerge) {
+              mergePairs.push([
+                ballA,
+                ballB
+              ]);
+
+              break;
+            }
+          }
+        }
+
+        for (const ball of balls) {
+          if (!ball.merged) {
+            solveBoundary(ball);
+          }
+        }
+      }
+
+      for (const ball of balls) {
+        if (ball.merged) continue;
+
+        const touchesFloor =
+          ball.y + ball.radius >=
+          LOGICAL_HEIGHT - 0.05;
+
+        if (touchesFloor) {
+          ball.vx *= Math.exp(
+            -GROUND_DAMPING * dt
+          );
+
+          if (Math.abs(ball.vx) > 0.35) {
+            const targetAngularVelocity =
+              (
+                ball.vx /
+                Math.max(ball.radius, 1)
+              ) * ROLL_FACTOR;
+
+            ball.angularVelocity +=
+              (
+                targetAngularVelocity -
+                ball.angularVelocity
+              ) *
+              Math.min(1, 10 * dt);
+          } else {
+            ball.vx *= Math.exp(-14 * dt);
+
+            ball.angularVelocity *=
+              Math.exp(-12 * dt);
+          }
+        }
+
+        if (Math.abs(ball.vx) < 0.03) {
+          ball.vx = 0;
+        }
+
+        if (
+          Math.abs(ball.angularVelocity) <
+          0.018
+        ) {
+          ball.angularVelocity = 0;
+        }
+
+        clampAngularVelocity(ball);
+      }
+
+      processMerges(mergePairs);
+
+      updateSupportStates();
+
+      updateWorldSleep(dt);
+    }
+
+    // ============================================
+    // 20. 新版危险判定系统
+    // 本次最重要的修复
+    // ============================================
+
+    function updateDangerState() {
+      let anyNearTop = false;
+
+      let maximumDangerTicks = 0;
+
+      let shouldGameOver = false;
+
+      for (const ball of balls) {
+        if (ball.merged) continue;
+
+        // 独立增加水果生存时间
+        // 即使物理世界休眠也会执行
+        ball.ageTicks++;
+
+        // 以实际物理圆形顶部判断
+        const top = ball.y - ball.radius;
+
+        /*
+          只有真正投放到场上的水果才会进入这里。
+
+          尚未投放的预览水果并不在balls数组内，
+          因此不会触发危险判定。
+        */
+
+        // 新投放且没有任何碰撞的水果
+        // 允许短暂自由下落。
+        //
+        // 一旦发生碰撞，立即解除保护。
+        // 超过保护时间仍卡在顶部，也解除保护。
+        const protectedSpawn =
+          !ball.hasCollided &&
+          ball.ageTicks < SPAWN_PROTECTION_TICKS;
+
+        if (protectedSpawn) {
+          ball.dangerTicks = 0;
+          continue;
+        }
+
+        // 接近顶部时显示虚线
+        if (
+          top <=
+          DANGER_Y + DANGER_WARNING_DISTANCE
+        ) {
+          anyNearTop = true;
+        }
+
+        /*
+          新判定不再依赖以下条件：
+
+          1. grounded 是否为 true
+          2. 水果的水平速度
+          3. 水果的垂直速度
+          4. 水果的旋转速度
+          5. 水果的微小位移
+          6. 水果是否进入休眠
+          7. 水果是否处于增长动画
+
+          只要具备判定资格且碰到警戒线，
+          就开始独立倒计时。
+        */
+
+        const touchingDangerLine =
+          top <= DANGER_Y + LINE_EPSILON;
+
+        if (touchingDangerLine) {
+          ball.dangerTicks++;
+
+          maximumDangerTicks = Math.max(
+            maximumDangerTicks,
+            ball.dangerTicks
+          );
+
+          if (
+            ball.dangerTicks >= DANGER_LIMIT_TICKS
+          ) {
+            shouldGameOver = true;
+          }
+        } else {
+          // 回到安全区域立即清零
+          ball.dangerTicks = 0;
+        }
+      }
+
+      // 只用于画面显示
+      // 不作为不同水果共享的失败计时器
+      dangerTimer =
+        maximumDangerTicks / PHYSICS_HZ;
+
+      showWarningLine =
+        anyNearTop || maximumDangerTicks > 0;
+
+      if (shouldGameOver && !isGameOver) {
+        triggerGameOver();
+      }
+    }
+
+    // ============================================
+    // 21. 游戏物理总更新
+    // ============================================
+
+    function stepPhysics(dt) {
+      if (
+        isGameOver ||
+        isPaused ||
+        document.hidden
+      ) {
+        return;
+      }
+
+      updateDropCooldown(dt);
+
+      // 物理休眠只会跳过此函数内部运算
+      simulateWorld(dt);
+
+      // 危险检查永远独立执行
+      updateDangerState();
+
+      updateEffects(dt);
+    }
+
+    // ============================================
+    // 22. 游戏结束
+    // ============================================
+
+    function triggerGameOver() {
+      if (isGameOver) return;
+
+      isGameOver = true;
+
+      queuedDropX = null;
+      dropCooldown = 0;
+
+      clearActivePointer();
+      clearToast();
+
+      finalScoreElement.textContent = score;
+
+      finalMetaElement.textContent =
+        `本局合成大荔枝：${bigLycheeCount} 颗 ｜ 历史最高：${bestScore}`;
+
+      modalElement.classList.add("active");
+    }
+
+    // ============================================
+    // 23. 重置和重新开始
+    // ============================================
+
+    function resetGame() {
+      stopGameLoop();
+
+      clearActivePointer();
+      clearToast();
+
+      balls = [];
+      particles = [];
+      floatingTexts = [];
+
+      score = 0;
+      bigLycheeCount = 0;
+
+      currentType = 0;
+
+      maxUnlockedSpawn = 1;
+      idCounter = 1;
+
+      pointerX = LOGICAL_WIDTH / 2;
+
+      isGameOver = false;
+      isPaused = false;
+
+      dropCooldown = 0;
+      queuedDropX = null;
+
+      dangerTimer = 0;
+      showWarningLine = false;
+
+      worldSleeping = false;
+      worldSleepTimer = 0;
+
+      physicsAccumulator = 0;
+
+      scoreElement.textContent = "0";
+
+      modalElement.classList.remove("active");
+      restartModal.classList.remove("active");
+
+      nextType = pickSpawnType();
+
+      updateNextPreview();
+
+      render(performance.now());
+
+      startGameLoop();
+    }
+
+    function openRestartConfirm() {
+      if (isPaused) return;
+
+      if (isGameOver) {
+        resetGame();
+        return;
+      }
+
+      if (
+        balls.length === 0 &&
+        score === 0 &&
+        dropCooldown <= 0
+      ) {
+        resetGame();
+        return;
+      }
+
+      clearActivePointer();
+
+      queuedDropX = null;
+
+      isPaused = true;
+
+      stopGameLoop();
+
+      restartModal.classList.add("active");
+
+      cancelRestartButton.focus();
+    }
+
+    function closeRestartConfirm() {
+      if (!isPaused) return;
+
+      restartModal.classList.remove("active");
+
+      isPaused = false;
+
+      // 保留之前每颗水果的危险时间
+      // 防止通过反复暂停清空危险计时
+      render(performance.now());
+
+      startGameLoop();
+    }
+
+    restartButton.addEventListener(
+      "click",
+      openRestartConfirm
+    );
+
+    cancelRestartButton.addEventListener(
+      "click",
+      closeRestartConfirm
+    );
+
+    confirmRestartButton.addEventListener(
+      "click",
+      resetGame
+    );
+
+    playAgainButton.addEventListener(
+      "click",
+      resetGame
+    );
+
+    restartModal.addEventListener(
+      "click",
+      event => {
+        if (event.target === restartModal) {
+          closeRestartConfirm();
+        }
+      }
+    );
+
+    window.addEventListener(
+      "keydown",
+      event => {
+        if (
+          event.key === "Escape" &&
+          isPaused
+        ) {
+          closeRestartConfirm();
+        }
+      }
+    );
+
+    // ============================================
+    // 24. 水果绘制
+    // ============================================
+
+    function drawFruitCircle(
+      x,
+      y,
+      radius,
+      angle,
+      typeIndex
+    ) {
+      const config = LEVELS[typeIndex];
+
+      const image = loadedImages[typeIndex];
+
+      const drawRadius = radius;
+
+      if (
+        !Number.isFinite(drawRadius) ||
+        drawRadius <= 0
+      ) {
+        return;
+      }
+
+      context.save();
+
+      context.translate(x, y);
+
+      // 阴影
+      context.beginPath();
+
+      context.arc(
+        0,
+        2.5,
+        drawRadius,
+        0,
+        TAU
+      );
+
+      context.fillStyle =
+        "rgba(90, 40, 35, 0.14)";
+
+      context.fill();
+
+      context.rotate(angle);
+
+      context.save();
+
+      context.beginPath();
+
+      context.arc(
+        0,
+        0,
+        drawRadius,
+        0,
+        TAU
+      );
+
+      context.clip();
+
+      context.fillStyle = config.color;
+
+      context.fillRect(
+        -drawRadius,
+        -drawRadius,
+        drawRadius * 2,
+        drawRadius * 2
+      );
+
+      if (
+        image &&
+        image.complete &&
+        image.naturalWidth > 0 &&
+        image.naturalHeight > 0
+      ) {
+        const side = Math.min(
+          image.naturalWidth,
+          image.naturalHeight
+        );
+
+        const sourceX =
+          (image.naturalWidth - side) * 0.5;
+
+        const sourceY =
+          (image.naturalHeight - side) * 0.5;
+
+        context.drawImage(
+          image,
+          sourceX,
+          sourceY,
+          side,
+          side,
+          -drawRadius,
+          -drawRadius,
+          drawRadius * 2,
+          drawRadius * 2
+        );
+      } else {
+        context.fillStyle = "#fff";
+
+        const textSize = Math.max(
+          9,
+          Math.min(
+            drawRadius * 0.42,
+            drawRadius * 1.65 /
+            config.name.length
+          )
+        );
+
+        context.font =
+          `bold ${textSize}px sans-serif`;
+
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+
+        context.fillText(
+          config.name,
+          0,
+          0,
+          drawRadius * 1.8
+        );
+      }
+
+      context.restore();
+
+      const gradient =
+        context.createRadialGradient(
+          -drawRadius * 0.32,
+          -drawRadius * 0.35,
+          drawRadius * 0.08,
+          0,
+          0,
+          drawRadius
+        );
+
+      gradient.addColorStop(
+        0,
+        "rgba(255, 255, 255, 0.38)"
+      );
+
+      gradient.addColorStop(
+        0.45,
+        "rgba(255, 255, 255, 0)"
+      );
+
+      gradient.addColorStop(
+        1,
+        "rgba(60, 20, 20, 0.18)"
+      );
+
+      context.beginPath();
+
+      context.arc(
+        0,
+        0,
+        drawRadius,
+        0,
+        TAU
+      );
+
+      context.fillStyle = gradient;
+      context.fill();
+
+      context.lineWidth = Math.max(
+        2,
+        drawRadius * 0.055
+      );
+
+      context.strokeStyle = config.color;
+      context.stroke();
+
+      context.restore();
+    }
+
+    // ============================================
+    // 25. 浮动文字绘制
+    // ============================================
+
+    function drawFloatingTexts() {
+      for (const text of floatingTexts) {
+        context.save();
+
+        context.globalAlpha = text.alpha;
+
+        context.translate(
+          text.x,
+          text.y
+        );
+
+        context.rotate(text.rotation);
+
+        context.scale(
+          text.scale,
+          text.scale
+        );
+
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+
+        context.font =
+          "900 30px Arial, sans-serif";
+
+        context.lineWidth = 6;
+        context.lineJoin = "round";
+
+        context.strokeStyle =
+          "rgba(255, 255, 255, 0.9)";
+
+        context.strokeText(
+          text.text,
+          0,
+          0
+        );
+
+        context.fillStyle = "#d9385a";
+
+        context.fillText(
+          text.text,
+          0,
+          0
+        );
+
+        context.restore();
+      }
+    }
+
+    // ============================================
+    // 26. 投放位置预览
+    // ============================================
+
+    function drawAimPreview() {
+      if (isGameOver || isPaused) {
+        return;
+      }
+
+      const aimX = clampAimX(
+        queuedDropX !== null
+          ? queuedDropX
+          : pointerX,
+        currentType
+      );
+
+      const queued = queuedDropX !== null;
+      const cooling = dropCooldown > 0;
+
+      context.save();
+
+      if (cooling) {
+        context.globalAlpha =
+          queued ? 0.78 : 0.48;
+      }
+
+      context.beginPath();
+
+      context.setLineDash([6, 6]);
+
+      context.moveTo(
+        aimX,
+        SPAWN_Y
+      );
+
+      context.lineTo(
+        aimX,
+        LOGICAL_HEIGHT
+      );
+
+      context.strokeStyle = queued
+        ? "rgba(217, 56, 90, 0.55)"
+        : "rgba(217, 56, 90, 0.32)";
+
+      context.lineWidth = 2;
+
+      context.stroke();
+
+      context.setLineDash([]);
+
+      drawFruitCircle(
+        aimX,
+        SPAWN_Y,
+        LEVELS[currentType].radius,
+        0,
+        currentType
+      );
+
+      context.restore();
+
+      if (cooling) {
+        const progress = clamp(
+          1 - dropCooldown / DROP_COOLDOWN,
+          0,
+          1
+        );
+
+        context.save();
+
+        context.beginPath();
+
+        context.arc(
+          aimX,
+          SPAWN_Y,
+          LEVELS[currentType].radius + 3,
+          -Math.PI / 2,
+          -Math.PI / 2 + TAU * progress
+        );
+
+        context.lineWidth = 2.5;
+        context.lineCap = "round";
+
+        context.strokeStyle = queued
+          ? "rgba(217, 56, 90, 0.9)"
+          : "rgba(217, 138, 108, 0.7)";
+
+        context.stroke();
+
+        context.restore();
+      }
+    }
+
+    // ============================================
+    // 27. 圆角矩形绘制辅助
+    // ============================================
+
+    function roundedRectPath(
+      x,
+      y,
+      width,
+      height,
+      radius
+    ) {
+      const r = Math.min(
+        radius,
+        width / 2,
+        height / 2
+      );
+
+      context.beginPath();
+
+      context.moveTo(x + r, y);
+
+      context.lineTo(
+        x + width - r,
+        y
+      );
+
+      context.quadraticCurveTo(
+        x + width,
+        y,
+        x + width,
+        y + r
+      );
+
+      context.lineTo(
+        x + width,
+        y + height - r
+      );
+
+      context.quadraticCurveTo(
+        x + width,
+        y + height,
+        x + width - r,
+        y + height
+      );
+
+      context.lineTo(
+        x + r,
+        y + height
+      );
+
+      context.quadraticCurveTo(
+        x,
+        y + height,
+        x,
+        y + height - r
+      );
+
+      context.lineTo(
+        x,
+        y + r
+      );
+
+      context.quadraticCurveTo(
+        x,
+        y,
+        x + r,
+        y
+      );
+
+      context.closePath();
+    }
+
+    // ============================================
+    // 28. 新版警戒线和倒计时
+    // ============================================
+
+    function drawWarningLine(time) {
+      if (
+        !showWarningLine &&
+        dangerTimer <= 0
+      ) {
+        return;
+      }
+
+      const inDanger = dangerTimer > 0;
+
+      const pulse =
+        0.5 + 0.5 *
+        Math.sin(
+          time * (inDanger ? 0.014 : 0.008)
+        );
+
+      context.save();
+
+      // 已经超线时，顶部区域淡红色闪烁
+      if (inDanger) {
+        const alpha = 0.07 + pulse * 0.10;
+
+        const dangerGradient =
+          context.createLinearGradient(
+            0,
+            0,
+            0,
+            DANGER_Y
+          );
+
+        dangerGradient.addColorStop(
+          0,
+          `rgba(255, 46, 70, ${alpha * 0.45})`
+        );
+
+        dangerGradient.addColorStop(
+          1,
+          `rgba(255, 46, 70, ${alpha})`
+        );
+
+        context.fillStyle = dangerGradient;
+
+        context.fillRect(
+          0,
+          0,
+          LOGICAL_WIDTH,
+          DANGER_Y
+        );
+      }
+
+      // 红色警戒虚线
+      const lineAlpha = inDanger
+        ? 0.72 + pulse * 0.28
+        : 0.40 + pulse * 0.40;
+
+      context.beginPath();
+
+      context.setLineDash([10, 6]);
+
+      context.moveTo(
+        0,
+        DANGER_Y
+      );
+
+      context.lineTo(
+        LOGICAL_WIDTH,
+        DANGER_Y
+      );
+
+      context.lineWidth =
+        inDanger ? 3.5 : 2.5;
+
+      context.strokeStyle =
+        `rgba(230, 45, 65, ${lineAlpha})`;
+
+      context.stroke();
+
+      context.setLineDash([]);
+
+      context.restore();
+
+      // 尚未超线时只显示警戒虚线
+      if (!inDanger) return;
+
+      const progress = clamp(
+        dangerTimer / DANGER_DURATION,
+        0,
+        1
+      );
+
+      const remaining = Math.max(
+        0,
+        DANGER_DURATION - dangerTimer
+      );
+
+      // 向上取整到0.1秒，
+      // 避免游戏未结束就提前显示0.0秒
+      const displayRemaining = (
+        Math.ceil(remaining * 10 - 0.000001) / 10
+      ).toFixed(1);
+
+      const boxWidth = 144;
+      const boxHeight = 35;
+
+      const boxX =
+        (LOGICAL_WIDTH - boxWidth) / 2;
+
+      const boxY = DANGER_Y - 46;
+
+      context.save();
+
+      // 倒计时背景
+      context.shadowColor =
+        "rgba(174, 25, 45, 0.23)";
+
+      context.shadowBlur = 8;
+
+      roundedRectPath(
+        boxX,
+        boxY,
+        boxWidth,
+        boxHeight,
+        11
+      );
+
+      context.fillStyle =
+        "rgba(255, 249, 247, 0.96)";
+
+      context.fill();
+
+      context.shadowBlur = 0;
+
+      context.strokeStyle =
+        "rgba(230, 57, 70, 0.8)";
+
+      context.lineWidth = 1.5;
+
+      context.stroke();
+
+      // 危险倒计时文字
+      context.font =
+        "900 15px Arial, sans-serif";
+
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+
+      context.fillStyle = "#dd2944";
+
+      context.fillText(
+        `⚠ 危险！${displayRemaining} 秒`,
+        LOGICAL_WIDTH / 2,
+        boxY + 12
+      );
+
+      // 进度条背景
+      const barX = boxX + 12;
+      const barY = boxY + 24;
+
+      const barWidth = boxWidth - 24;
+      const barHeight = 5;
+
+      roundedRectPath(
+        barX,
+        barY,
+        barWidth,
+        barHeight,
+        3
+      );
+
+      context.fillStyle = "#ffd5da";
+
+      context.fill();
+
+      // 危险进度条
+      if (progress > 0) {
+        roundedRectPath(
+          barX,
+          barY,
+          barWidth * progress,
+          barHeight,
+          3
+        );
+
+        context.fillStyle =
+          progress > 0.7
+            ? "#ef233c"
+            : "#ff526b";
+
+        context.fill();
+      }
+
+      context.restore();
+    }
+
+    // ============================================
+    // 29. 画面总渲染
+    // ============================================
+
+    function render(time) {
+      context.clearRect(
+        0,
+        0,
+        LOGICAL_WIDTH,
+        LOGICAL_HEIGHT
+      );
+
+      drawAimPreview();
+
+      for (const ball of balls) {
+        if (ball.merged) continue;
+
+        drawFruitCircle(
+          ball.x,
+          ball.y,
+          ball.radius,
+          ball.angle,
+          ball.type
+        );
+      }
+
+      for (const particle of particles) {
+        context.save();
+
+        context.globalAlpha = clamp(
+          particle.alpha,
+          0,
+          1
+        );
+
+        context.beginPath();
+
+        context.arc(
+          particle.x,
+          particle.y,
+          particle.radius,
+          0,
+          TAU
+        );
+
+        context.fillStyle = particle.color;
+
+        context.fill();
+
+        context.restore();
+      }
+
+      drawFloatingTexts();
+
+      // 警告最后绘制，防止被水果和特效遮住
+      if (!isGameOver) {
+        drawWarningLine(time);
+      }
+    }
+
+    // ============================================
+    // 30. 动画循环
+    // ============================================
+
+    function stopGameLoop() {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(
+          animationFrameId
+        );
+
+        animationFrameId = null;
+      }
+
+      lastFrameTime = 0;
+      physicsAccumulator = 0;
+    }
+
+    function startGameLoop() {
+      if (
+        animationFrameId !== null ||
+        isGameOver ||
+        isPaused ||
+        document.hidden
+      ) {
+        return;
+      }
+
+      lastFrameTime = performance.now();
+
+      physicsAccumulator = 0;
+
+      animationFrameId =
+        requestAnimationFrame(gameLoop);
+    }
+
+    function gameLoop(now) {
+      animationFrameId = null;
+
+      if (
+        isGameOver ||
+        isPaused ||
+        document.hidden
+      ) {
+        return;
+      }
+
+      const frameDt = clamp(
+        (now - lastFrameTime) / 1000,
+        0,
+        0.1
+      );
+
+      lastFrameTime = now;
+
+      physicsAccumulator += frameDt;
+
+      let steps = 0;
+
+      while (
+        physicsAccumulator >= FIXED_DT &&
+        steps < MAX_PHYSICS_STEPS &&
+        !isGameOver &&
+        !isPaused
+      ) {
+        stepPhysics(FIXED_DT);
+
+        physicsAccumulator -= FIXED_DT;
+
+        steps++;
+      }
+
+      if (
+        steps >= MAX_PHYSICS_STEPS &&
+        physicsAccumulator >= FIXED_DT
+      ) {
+        physicsAccumulator %= FIXED_DT;
+      }
+
+      render(now);
+
+      // 游戏结束或暂停时停止动画循环
+      if (
+        !isGameOver &&
+        !isPaused &&
+        !document.hidden
+      ) {
+        animationFrameId =
+          requestAnimationFrame(gameLoop);
+      }
+    }
+
+    // ============================================
+    // 31. 页面状态
+    // ============================================
+
+    window.addEventListener(
+      "resize",
+      () => {
+        resizeCanvas();
+
+        render(performance.now());
+      }
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) {
+          clearActivePointer();
+
+          queuedDropX = null;
+
+          stopGameLoop();
+
+          return;
+        }
+
+        if (!isGameOver && !isPaused) {
+          startGameLoop();
+        }
+
+        render(performance.now());
+      }
+    );
+
+    // ============================================
+    // 32. 初始化
+    // ============================================
+
+    resizeCanvas();
+
+    resetGame();
+  </script>
+</body>
+</html>
